@@ -1,8 +1,15 @@
-import { DEMO_MODE } from '../lib/demoService'
-import { ProfileEditor } from '../components/ProfileEditor'
-import { useEffect, useState } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
-import { AutoAwesome, Campaign, CheckCircle, MenuBook, Work } from '@mui/icons-material'
+import { ProfileIdentity } from "../components/ProfileIdentity";
+import { DEMO_MODE } from "../lib/demoService";
+import { ProfileEditor } from "../components/ProfileEditor";
+import { useEffect, useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
+import {
+  AutoAwesome,
+  Campaign,
+  CheckCircle,
+  MenuBook,
+  Work,
+} from "@mui/icons-material";
 import {
   Alert,
   Avatar,
@@ -13,39 +20,39 @@ import {
   Grid,
   Stack,
   Typography,
-} from '@mui/material'
+} from "@mui/material";
 
-import { MetricCard } from '../components/MetricCard'
-import { PageHeader } from '../components/PageHeader'
-import { Panel } from '../components/Panel'
-import { useAuth } from '../context/AuthContext'
-import { api } from '../lib/api'
-import { formatDateTime, formatRole, humanize } from '../lib/format'
-import type { DashboardSummary } from '../types'
+import { MetricCard } from "../components/MetricCard";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { useAuth } from "../context/AuthContext";
+import { api } from "../lib/api";
+import { formatDateTime, formatRole, humanize } from "../lib/format";
+import type { DashboardSummary } from "../types";
 
 export function ProfilePage() {
-  const { user } = useAuth()
-  const [summary, setSummary] = useState<DashboardSummary | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const { user } = useAuth();
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const loadSummary = async () => {
       try {
-        setError('')
-        const { data } = await api.get<DashboardSummary>('/dashboard/summary')
-        setSummary(data)
+        setError("");
+        const { data } = await api.get<DashboardSummary>("/dashboard/summary");
+        setSummary(data);
       } catch {
-        setError('Live dashboard snapshot is unavailable right now.')
+        setError("Live dashboard snapshot is unavailable right now.");
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
+    };
 
-    void loadSummary()
-  }, [])
+    void loadSummary();
+  }, []);
 
-  const firstName = user?.fullName?.split(' ')[0] ?? 'Student'
+  const firstName = user?.fullName?.split(" ")[0] ?? "Student";
 
   return (
     <Stack spacing={3}>
@@ -64,6 +71,7 @@ export function ProfilePage() {
           </>
         }
       />
+      <ProfileIdentity />
 
       <Grid container spacing={2.5}>
         <Grid size={{ xs: 12, lg: 7 }}>
@@ -73,18 +81,36 @@ export function ProfilePage() {
           >
             <Stack spacing={3}>
               {DEMO_MODE && <ProfileEditor />}
-              <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-                <Avatar sx={{ width: 72, height: 72, bgcolor: '#63d6b4', color: '#12372a', fontWeight: 800 }}>
-                  {user?.fullName?.charAt(0) ?? 'G'}
+              <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+                <Avatar
+                  sx={{
+                    width: 72,
+                    height: 72,
+                    bgcolor: "#63d6b4",
+                    color: "#12372a",
+                    fontWeight: 800,
+                  }}
+                >
+                  {user?.fullName?.charAt(0) ?? "G"}
                 </Avatar>
                 <Box>
                   <Typography variant="h5" sx={{ fontWeight: 800 }}>
                     {user?.fullName}
                   </Typography>
                   <Typography color="text.secondary">{user?.email}</Typography>
-                  <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: 'wrap' }}>
-                    <Chip label={formatRole(user?.role ?? 'STUDENT')} color="secondary" />
-                    <Chip label={user?.department ?? 'General Studies'} variant="outlined" />
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{ mt: 1, flexWrap: "wrap" }}
+                  >
+                    <Chip
+                      label={formatRole(user?.role ?? "STUDENT")}
+                      color="secondary"
+                    />
+                    <Chip
+                      label={user?.department ?? "General Studies"}
+                      variant="outlined"
+                    />
                   </Stack>
                 </Box>
               </Stack>
@@ -96,7 +122,7 @@ export function ProfilePage() {
                       Academic year
                     </Typography>
                     <Typography sx={{ fontWeight: 700 }}>
-                      {user?.yearOfStudy ?? 'Not set'}
+                      {user?.yearOfStudy ?? "Not set"}
                     </Typography>
                   </Box>
                 </Grid>
@@ -106,7 +132,7 @@ export function ProfilePage() {
                       Division
                     </Typography>
                     <Typography sx={{ fontWeight: 700 }}>
-                      {user?.division ?? 'Not set'}
+                      {user?.division ?? "Not set"}
                     </Typography>
                   </Box>
                 </Grid>
@@ -116,7 +142,7 @@ export function ProfilePage() {
                       Contact number
                     </Typography>
                     <Typography sx={{ fontWeight: 700 }}>
-                      {user?.phoneNumber ?? 'Not set'}
+                      {user?.phoneNumber ?? "Not set"}
                     </Typography>
                   </Box>
                 </Grid>
@@ -125,7 +151,9 @@ export function ProfilePage() {
                     <Typography variant="body2" color="text.secondary">
                       Sign-in role
                     </Typography>
-                    <Typography sx={{ fontWeight: 700 }}>{formatRole(user?.role ?? 'STUDENT')}</Typography>
+                    <Typography sx={{ fontWeight: 700 }}>
+                      {formatRole(user?.role ?? "STUDENT")}
+                    </Typography>
                   </Box>
                 </Grid>
               </Grid>
@@ -139,19 +167,52 @@ export function ProfilePage() {
             subtitle="A quick summary of how the portal protects your account"
           >
             <Stack spacing={1.5}>
-              <Chip icon={<CheckCircle />} label={DEMO_MODE ? "Preview session · Saved on this device" : "JWT authentication enabled"} color="secondary" />
-              <Chip icon={<AutoAwesome />} label="Role-based navigation" variant="outlined" />
-              <Chip icon={<Campaign />} label="Notices, events, and updates" variant="outlined" />
-              <Chip icon={<MenuBook />} label="Resources and study material" variant="outlined" />
-              <Chip icon={<Work />} label="Opportunities and placements" variant="outlined" />
+              <Chip
+                icon={<CheckCircle />}
+                label={
+                  DEMO_MODE
+                    ? "Preview session · Saved on this device"
+                    : "JWT authentication enabled"
+                }
+                color="secondary"
+              />
+              <Chip
+                icon={<AutoAwesome />}
+                label="Role-based navigation"
+                variant="outlined"
+              />
+              <Chip
+                icon={<Campaign />}
+                label="Notices, events, and updates"
+                variant="outlined"
+              />
+              <Chip
+                icon={<MenuBook />}
+                label="Resources and study material"
+                variant="outlined"
+              />
+              <Chip
+                icon={<Work />}
+                label="Opportunities and placements"
+                variant="outlined"
+              />
               <Box className="list-card">
                 <Typography sx={{ fontWeight: 700 }}>Portal focus</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                  {firstName} can jump between attendance, timetable, notices, resources, and the
-                  new department hub without leaving the app shell.
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mt: 1 }}
+                >
+                  {firstName} can jump between attendance, timetable, notices,
+                  resources, and the new department hub without leaving the app
+                  shell.
                 </Typography>
               </Box>
-              <Button component={RouterLink} to="/dashboard" variant="contained">
+              <Button
+                component={RouterLink}
+                to="/dashboard"
+                variant="contained"
+              >
                 Back to dashboard
               </Button>
             </Stack>
@@ -202,35 +263,51 @@ export function ProfilePage() {
 
           <Grid container spacing={2.5}>
             <Grid size={{ xs: 12, lg: 4 }}>
-              <Panel title="Latest Notice" subtitle="The most recent department update">
+              <Panel
+                title="Latest Notice"
+                subtitle="The most recent department update"
+              >
                 {summary.latestNotices[0] ? (
                   <Stack spacing={1.5}>
                     <Chip
                       label={humanize(summary.latestNotices[0].category)}
                       color="secondary"
-                      sx={{ alignSelf: 'flex-start' }}
+                      sx={{ alignSelf: "flex-start" }}
                     />
-                    <Typography sx={{ fontWeight: 800 }}>{summary.latestNotices[0].title}</Typography>
+                    <Typography sx={{ fontWeight: 800 }}>
+                      {summary.latestNotices[0].title}
+                    </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Published {formatDateTime(summary.latestNotices[0].publishedAt)}
+                      Published{" "}
+                      {formatDateTime(summary.latestNotices[0].publishedAt)}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                       Pinned updates stay visible across the portal dashboard.
                     </Typography>
                   </Stack>
                 ) : (
-                  <Typography color="text.secondary">No notices are available yet.</Typography>
+                  <Typography color="text.secondary">
+                    No notices are available yet.
+                  </Typography>
                 )}
               </Panel>
             </Grid>
 
             <Grid size={{ xs: 12, lg: 8 }}>
-              <Panel title="Today's Schedule" subtitle="Your current lectures and lab slots">
+              <Panel
+                title="Today's Schedule"
+                subtitle="Your current lectures and lab slots"
+              >
                 {summary.todaysSchedule.length > 0 ? (
                   <div className="profile-schedule-grid">
                     {summary.todaysSchedule.map((item) => (
-                      <Box key={`${item.title}-${item.slot}`} className="list-card">
-                        <Typography sx={{ fontWeight: 700 }}>{item.title}</Typography>
+                      <Box
+                        key={`${item.title}-${item.slot}`}
+                        className="list-card"
+                      >
+                        <Typography sx={{ fontWeight: 700 }}>
+                          {item.title}
+                        </Typography>
                         <Typography variant="body2" color="text.secondary">
                           {item.slot} · {item.room}
                         </Typography>
@@ -241,7 +318,9 @@ export function ProfilePage() {
                     ))}
                   </div>
                 ) : (
-                  <Typography color="text.secondary">No classes are scheduled for today.</Typography>
+                  <Typography color="text.secondary">
+                    No classes are scheduled for today.
+                  </Typography>
                 )}
               </Panel>
             </Grid>
@@ -251,5 +330,5 @@ export function ProfilePage() {
         <Alert severity="warning">{error}</Alert>
       ) : null}
     </Stack>
-  )
+  );
 }

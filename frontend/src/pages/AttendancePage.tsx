@@ -1,3 +1,4 @@
+import { ProgressRing } from "../components/ProgressRing";
 import { AnimatedNumber } from "../components/AnimatedNumber";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -52,6 +53,18 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
       className="subject-attendance-chart"
       aria-label="Attendance by subject"
     >
+      <ProgressRing
+        value={
+          data.reduce((n, r) => n + r.totalClasses, 0)
+            ? Math.round(
+                (data.reduce((n, r) => n + r.presentCount, 0) /
+                  data.reduce((n, r) => n + r.totalClasses, 0)) *
+                  100,
+              )
+            : 0
+        }
+        detail={`${data.length} subjects · 75% attendance target`}
+      />
       <div className="attendance-scale" aria-hidden="true">
         {[0, 25, 50, 75, 100].map((value) => (
           <span key={value}>{value}%</span>
@@ -61,7 +74,11 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
         <div className="subject-attendance-row" key={item.subject}>
           <div className="subject-attendance-label">
             <strong>{item.subject}</strong>
-            <AnimatedNumber value={item.percentage} suffix="%" delay={index * 0.1} />
+            <AnimatedNumber
+              value={item.percentage}
+              suffix="%"
+              delay={index * 0.1}
+            />
           </div>
           <div
             className="subject-attendance-track"
@@ -76,9 +93,14 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
               className={
                 item.percentage < 75
                   ? "attendance-fill below-target"
-                  : item.percentage < 80 ? "attendance-fill near-target" : "attendance-fill"
+                  : item.percentage < 80
+                    ? "attendance-fill near-target"
+                    : "attendance-fill"
               }
-              style={{ width: `${Math.min(item.percentage, 100)}%`, animationDelay: `${index * 0.1}s` }}
+              style={{
+                width: `${Math.min(item.percentage, 100)}%`,
+                animationDelay: `${index * 0.1}s`,
+              }}
             />
             <span className="attendance-target" />
           </div>

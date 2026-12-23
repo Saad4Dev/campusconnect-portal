@@ -469,6 +469,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main-content"
           className="workspace-content"
+          data-page={location.pathname}
           key={`${location.pathname}:${user?.id}`}
         >
           {children}

@@ -1,3 +1,4 @@
+import { ProgressRing } from "./ProgressRing";
 import { csvCell, downloadFile } from "../lib/reportExport";
 import { usePagedRecords, useDebouncedSearch } from "../lib/pagination";
 import { RecordPagination } from "./RecordPagination";
@@ -148,6 +149,10 @@ export function LiveAttendance() {
     <Stack spacing={3}>
       {message && <Alert severity="info">{message}</Alert>}
       <section className="panel-card" style={{ padding: 24 }}>
+        <ProgressRing
+          value={report.percentage}
+          detail={`${report.total.toLocaleString()} matching class records · 75% target`}
+        />
         <h2>Subject attendance</h2>
         <p>
           All matching records · {report.total.toLocaleString()} classes ·{" "}

@@ -1,3 +1,6 @@
+import { ProfileIdentity } from "../components/ProfileIdentity";
+import { CampusHero } from "../components/CampusHero";
+import { CourseCover } from "../components/CourseCover";
 import { usePagedRecords, useDebouncedSearch } from "../lib/pagination";
 import { RecordPagination } from "../components/RecordPagination";
 import { ExportRecords } from "../components/ExportRecords";
@@ -136,6 +139,20 @@ export default function LivePortal() {
           modules[module]?.description || "Your connected academic workspace."
         }
       />
+      {["dashboard", "hub", "resources", "opportunities"].includes(path) && (
+        <CampusHero
+          variant={
+            path === "hub"
+              ? "community"
+              : path === "resources"
+                ? "resources"
+                : path === "opportunities"
+                  ? "careers"
+                  : "overview"
+          }
+        />
+      )}
+      {path === "profile" && <ProfileIdentity />}
       {message && <Alert severity="info">{message}</Alert>}
       {user?.department === "Not assigned" && (
         <Alert severity="info">
@@ -212,10 +229,19 @@ export default function LivePortal() {
           <div className="resource-grid" aria-busy={list.loading}>
             {rows.map((r) => (
               <article
-                className="panel-card"
+                className={`panel-card publication-card publication-${module}`}
                 style={{ padding: 24 }}
                 key={r.id}
               >
+                {module === "resources" && <CourseCover title={r.title} />}
+                {module === "opportunities" && (
+                  <span className="company-monogram">
+                    {(r.details.company || r.title).slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+                <span className="publication-kind">
+                  {modules[module].title}
+                </span>
                 <h2>{r.title}</h2>
                 <p style={{ whiteSpace: "pre-wrap" }}>{r.content}</p>
                 {Object.entries(r.details || {}).map(([k, v]) => (

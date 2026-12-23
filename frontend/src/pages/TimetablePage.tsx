@@ -1,3 +1,4 @@
+import { WeekNavigator } from "../components/WeekNavigator";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, CircularProgress, MenuItem, TextField } from "@mui/material";
 import { CalendarDays, Clock3, MapPin, UserRound } from "lucide-react";
@@ -59,10 +60,21 @@ export function TimetablePage() {
       ).sort(([a], [b]) => days.indexOf(a) - days.indexOf(b)),
     [entries],
   );
-  const today = now.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase();
+  const today = now
+    .toLocaleDateString("en-US", { weekday: "long" })
+    .toUpperCase();
   const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-  const nextClass = entries.filter(e => e.dayOfWeek === today && e.startTime.slice(0, 5) > time).sort((a,b) => a.startTime.localeCompare(b.startTime))[0];
-  const classStatus = (entry: TimetableEntry) => entry.dayOfWeek === today && entry.startTime.slice(0, 5) <= time && entry.endTime.slice(0, 5) > time ? "In progress" : entry.id === nextClass?.id ? "Up next" : "";
+  const nextClass = entries
+    .filter((e) => e.dayOfWeek === today && e.startTime.slice(0, 5) > time)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime))[0];
+  const classStatus = (entry: TimetableEntry) =>
+    entry.dayOfWeek === today &&
+    entry.startTime.slice(0, 5) <= time &&
+    entry.endTime.slice(0, 5) > time
+      ? "In progress"
+      : entry.id === nextClass?.id
+        ? "Up next"
+        : "";
   const hours = entries.reduce((sum, e) => {
     const minutes = (time: string) =>
       Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
@@ -90,6 +102,7 @@ export function TimetablePage() {
           </TextField>
         }
       />
+      <WeekNavigator selected={selectedDay} onSelect={setSelectedDay} />
       {error && <Alert severity="error">{error}</Alert>}
       {loading ? (
         <div className="center-state">
@@ -148,7 +161,11 @@ export function TimetablePage() {
                         <div className="timetable-course">
                           <span className="timetable-type">
                             {humanize(entry.type)}
-                            {classStatus(entry) && <span className="timetable-live-status">{classStatus(entry)}</span>}
+                            {classStatus(entry) && (
+                              <span className="timetable-live-status">
+                                {classStatus(entry)}
+                              </span>
+                            )}
                           </span>
                           <h3>{entry.title}</h3>
                           {entry.title !== entry.subjectName && (

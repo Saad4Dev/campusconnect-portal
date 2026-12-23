@@ -1,3 +1,4 @@
+import { CampusHero } from "../components/CampusHero";
 import { AnimatedNumber } from "../components/AnimatedNumber";
 import { Tooltip } from "@mui/material";
 import { useEffect, useState } from "react";
@@ -13,7 +14,6 @@ import {
   BriefcaseBusiness,
   Bell,
   Plus,
-  Users,
 } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
@@ -23,7 +23,9 @@ import type { AttendanceSummary, DashboardSummary } from "../types";
 export function DashboardPage() {
   const { user } = useAuth();
   const nameParts = user?.fullName.trim().split(/\s+/) ?? [];
-  const hasTitle = /^(Dr\.?|Prof\.?|Professor|Mr\.?|Mrs\.?|Ms\.?)$/i.test(nameParts[0] ?? "");
+  const hasTitle = /^(Dr\.?|Prof\.?|Professor|Mr\.?|Mrs\.?|Ms\.?)$/i.test(
+    nameParts[0] ?? "",
+  );
   const greetingName = nameParts.slice(0, hasTitle ? 2 : 1).join(" ");
   const [summary, setSummary] = useState<DashboardSummary | null>(null),
     [analytics, setAnalytics] = useState<AttendanceSummary[]>([]),
@@ -107,8 +109,7 @@ export function DashboardPage() {
         <div>
           <p className="eyebrow">YOUR CAMPUS AT A GLANCE</p>
           <h1>
-            Welcome back, {greetingName}{" "}
-            <span className="wave">✦</span>
+            Welcome back, {greetingName} <span className="wave">✦</span>
           </h1>
           <p>Here’s what’s happening in your corner of campus.</p>
         </div>
@@ -121,48 +122,7 @@ export function DashboardPage() {
           })}
         </Link>
       </div>
-      <section className="welcome-banner">
-        <div className="banner-content">
-          <span className="banner-tag">
-            <span className="online-dot" /> THE NEXT CHAPTER IS YOURS
-          </span>
-          <h2>
-            Big ideas.
-            <br />
-            Even bigger possibilities.
-          </h2>
-          <p>
-            A place to learn, connect, and make your mark.
-            <br className="desktop-only" /> Let’s make this semester count.
-          </p>
-          <Link className="button-primary" to="/hub">
-            Explore your campus <ArrowUpRight size={17} />
-          </Link>
-        </div>
-        <div className="campus-art" aria-hidden="true">
-          <div className="art-orbit orbit-one" />
-          <div className="art-orbit orbit-two" />
-          <div className="art-spark spark-one">✦</div>
-          <div className="art-spark spark-two">+</div>
-          <div className="art-building">
-            <div className="building-roof">
-              <GraduationCap size={62} strokeWidth={1.2} />
-            </div>
-            <div className="building-sign">NORTHBRIDGE</div>
-            <div className="building-columns">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <span key={i} />
-              ))}
-            </div>
-            <div className="building-steps" />
-          </div>
-          <div className="art-note">
-            <Users size={16} />
-            <span>Ideas meet opportunity.</span>
-          </div>
-        </div>
-        <span className="banner-number">01 / YOUR JOURNEY</span>
-      </section>
+      <CampusHero />
       <section className="overview-stats">
         {stats.map(({ label, value, hint, icon: Icon, color, path }) => (
           <Link to={path} className="overview-stat" key={label}>
@@ -172,7 +132,13 @@ export function DashboardPage() {
               </span>
               <ArrowUpRight size={16} />
             </div>
-            <strong><AnimatedNumber value={parseInt(value, 10)} suffix={value.endsWith("%") ? "%" : ""} pad={value.startsWith("0") ? 2 : 0} /></strong>
+            <strong>
+              <AnimatedNumber
+                value={parseInt(value, 10)}
+                suffix={value.endsWith("%") ? "%" : ""}
+                pad={value.startsWith("0") ? 2 : 0}
+              />
+            </strong>
             <h3>{label}</h3>
             <p>{hint}</p>
           </Link>
@@ -220,9 +186,18 @@ export function DashboardPage() {
                     <div className="chart-track">
                       <div
                         className={`chart-bar bar-${i}`}
-                        style={{ height: `${a.percentage}%`, animationDelay: `${i * 0.1}s` }}
+                        style={{
+                          height: `${a.percentage}%`,
+                          animationDelay: `${i * 0.1}s`,
+                        }}
                       >
-                        <span><AnimatedNumber value={a.percentage} suffix="%" delay={i * 0.1} /></span>
+                        <span>
+                          <AnimatedNumber
+                            value={a.percentage}
+                            suffix="%"
+                            delay={i * 0.1}
+                          />
+                        </span>
                       </div>
                       {period === "target" && <div className="target-line" />}
                     </div>

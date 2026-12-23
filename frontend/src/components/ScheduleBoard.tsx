@@ -1,3 +1,4 @@
+import { WeekNavigator } from "./WeekNavigator";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, MenuItem, Stack, TextField } from "@mui/material";
 import { api } from "../lib/api";
@@ -47,6 +48,18 @@ export function ScheduleBoard() {
   }, [refresh]);
   return (
     <Stack spacing={2}>
+      <WeekNavigator
+        selected={day}
+        onSelect={(value) =>
+          setDay(
+            value === "TODAY"
+              ? new Date()
+                  .toLocaleDateString("en-US", { weekday: "long" })
+                  .toUpperCase()
+              : value,
+          )
+        }
+      />
       {message && <Alert severity="info">{message}</Alert>}
       <div className="flex flex-wrap gap-3">
         <TextField

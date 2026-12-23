@@ -14,7 +14,9 @@ const routes = [
 async function enter(page: Page, role = "Student") {
   await page.goto("/login");
   await page.getByRole("button", { name: role, exact: true }).click();
-  await page.getByRole("button", { name: "Explore Preview", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Explore Preview", exact: true })
+    .click();
   await expect(page.locator("#main-content h1")).toBeVisible();
 }
 for (const theme of ["dark", "light"])
@@ -22,8 +24,11 @@ for (const theme of ["dark", "light"])
     test.setTimeout(120000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await enter(page);
-    if (theme === "light")
-      await page.getByRole("button", { name: "Toggle color theme" }).click();
+    await page.evaluate(
+      (theme) =>
+        localStorage.setItem("campusconnect_theme", JSON.stringify(theme)),
+      theme,
+    );
     for (const route of routes) {
       await page.goto("/" + route);
       await expect(page.locator("#main-content h1")).toBeVisible();
@@ -70,6 +75,10 @@ test("profile menu, chart keyboard details and theme persistence", async ({
   page,
 }) => {
   await enter(page);
+  await page.evaluate(() =>
+    localStorage.setItem("campusconnect_theme", JSON.stringify("dark")),
+  );
+  await page.reload();
   await page.keyboard.press("Tab");
   await page
     .getByRole("img", { name: "Data Structures, 83% attendance" })
@@ -143,7 +152,9 @@ test("direct campus link resumes after demo authentication", async ({
   page,
 }) => {
   await page.goto("/resources");
-  await page.getByRole("button", { name: "Explore Preview", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Explore Preview", exact: true })
+    .click();
   await expect(page).toHaveURL(/resources/);
   await expect(page.locator("#main-content h1")).toHaveText("Resource center");
 });
@@ -152,8 +163,11 @@ for (const mode of ["dark", "light"])
     test.setTimeout(90000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await enter(page, "Faculty");
-    if (mode === "light")
-      await page.getByRole("button", { name: "Toggle color theme" }).click();
+    await page.evaluate(
+      (mode) =>
+        localStorage.setItem("campusconnect_theme", JSON.stringify(mode)),
+      mode,
+    );
     for (const route of [
       "notices",
       "resources",
@@ -247,9 +261,24 @@ test("staff resources and opportunities publish, persist and delete", async ({
     page.getByText("Campus Quality Intern", { exact: true }),
   ).toHaveCount(0);
 });
-test('sign-in is accessible in both appearance modes',async({page})=>{
-  for(const mode of ['dark','light']){
-    await page.goto('/login');await page.evaluate(mode=>localStorage.setItem('campusconnect_theme',JSON.stringify(mode)),mode);await page.reload();await expect(page.getByRole('button',{name:'Explore Preview',exact:true})).toBeVisible()
-    const r=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(r.violations.map(v=>v.id),mode).toEqual([])
+test("sign-in is accessible in both appearance modes", async ({ page }) => {
+  for (const mode of ["dark", "light"]) {
+    await page.goto("/login");
+    await page.evaluate(
+      (mode) =>
+        localStorage.setItem("campusconnect_theme", JSON.stringify(mode)),
+      mode,
+    );
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: "Explore Preview", exact: true }),
+    ).toBeVisible();
+    const r = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(
+      r.violations.map((v) => v.id),
+      mode,
+    ).toEqual([]);
   }
-})
+});

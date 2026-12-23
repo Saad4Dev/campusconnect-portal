@@ -13,7 +13,9 @@ const routes = [
 async function enter(page: Page) {
   await page.goto("/login");
   await page.getByRole("button", { name: "Faculty", exact: true }).click();
-  await page.getByRole("button", { name: "Explore Preview", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Explore Preview", exact: true })
+    .click();
   await expect(page.locator("#main-content h1")).toBeVisible();
 }
 for (const theme of ["dark", "light"])
@@ -28,9 +30,11 @@ for (const theme of ["dark", "light"])
       await page.setViewportSize(viewport);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await enter(page);
-      if (theme === "light") {
-        await page.evaluate(() =>
-          localStorage.setItem("campusconnect_theme", JSON.stringify("light")),
+      {
+        await page.evaluate(
+          (theme) =>
+            localStorage.setItem("campusconnect_theme", JSON.stringify(theme)),
+          theme,
         );
       }
       for (const route of routes) {

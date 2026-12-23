@@ -9,42 +9,43 @@ export function AppTheme({ children }: { children: ReactNode }) {
         palette: {
           mode,
           primary: {
-            main: mode === "dark" ? "#91b4ff" : "#285ac4",
-            contrastText: mode === "dark" ? "#0b1818" : "#ffffff",
+            main: mode === "dark" ? "#B8ACFF" : "#5145CD",
+            contrastText: mode === "dark" ? "#191333" : "#ffffff",
           },
           secondary: {
-            main: mode === "dark" ? "#91b4ff" : "#285ac4",
-            contrastText: mode === "dark" ? "#0b1818" : "#ffffff",
+            main: mode === "dark" ? "#B8ACFF" : "#5145CD",
+            contrastText: mode === "dark" ? "#191333" : "#ffffff",
           },
           background: {
-            default: mode === "dark" ? "#0c1425" : "#f4f6fb",
-            paper: mode === "dark" ? "#152138" : "#ffffff",
+            default: mode === "dark" ? "#111022" : "#F6F7FC",
+            paper: mode === "dark" ? "#1C1A32" : "#ffffff",
           },
           text: {
-            primary: mode === "dark" ? "#edf2f5" : "#172b4d",
-            secondary: mode === "dark" ? "#a5b8c4" : "#526580",
+            primary: mode === "dark" ? "#F0EEFF" : "#202139",
+            secondary: mode === "dark" ? "#B8B3CD" : "#66667E",
           },
         },
         typography: {
-          fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
+          fontFamily: '"Satoshi", system-ui, sans-serif',
           h3: { fontWeight: 650 },
           h4: { fontWeight: 650 },
           h5: { fontWeight: 650 },
           h6: { fontWeight: 650 },
         },
-        shape: { borderRadius: 10 },
+        shape: { borderRadius: 14 },
         components: {
           MuiButton: {
             styleOverrides: {
               root: {
                 textTransform: "none",
                 fontWeight: 600,
-                padding: "10px 18px",
+                padding: "11px 18px",
+                borderRadius: 11,
                 boxShadow: "none",
               },
               outlined: {
-                borderColor: mode === "dark" ? "#536876" : "#95aea0",
-                color: mode === "dark" ? "#d8e3eb" : "#25543c",
+                borderColor: mode === "dark" ? "#534D70" : "#C9C6DF",
+                color: mode === "dark" ? "#E8E4FF" : "#5145CD",
               },
             },
           },
@@ -56,9 +57,9 @@ export function AppTheme({ children }: { children: ReactNode }) {
           MuiOutlinedInput: {
             styleOverrides: {
               root: {
-                background: mode === "dark" ? "#111b23" : "#f8fbf9",
+                background: mode === "dark" ? "#17152A" : "#FAFAFE",
                 "& fieldset": {
-                  borderColor: mode === "dark" ? "#536876" : "#95aea0",
+                  borderColor: mode === "dark" ? "#534D70" : "#C9C6DF",
                 },
               },
             },
@@ -66,12 +67,12 @@ export function AppTheme({ children }: { children: ReactNode }) {
           MuiTableCell: {
             styleOverrides: {
               root: {
-                borderBottom: "1px solid #2a3640",
-                color: mode === "dark" ? "#c8d3dd" : "#254936",
+                borderBottom: "1px solid #DCD9ED",
+                color: mode === "dark" ? "#E1DDF4" : "#35334F",
               },
               head: {
-                background: mode === "dark" ? "#111b23" : "#f8fbf9",
-                color: mode === "dark" ? "#a6b8c5" : "#3e604d",
+                background: mode === "dark" ? "#17152A" : "#FAFAFE",
+                color: mode === "dark" ? "#C8C2DF" : "#605A7A",
                 fontSize: 11,
                 letterSpacing: ".07em",
                 textTransform: "uppercase",

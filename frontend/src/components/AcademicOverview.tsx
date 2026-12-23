@@ -1,3 +1,4 @@
+import { Tooltip } from "@mui/material";
 import { useEffect, useState } from "react";
 import {
   BookOpen,
@@ -68,22 +69,32 @@ export function AcademicOverview() {
           <h2>Attendance overview</h2>
           {summary.analytics.length ? (
             summary.analytics.map((s, index) => (
-              <div key={s.name} style={{ marginTop: 16 }}>
-                <div className="subject-attendance-label">
-                  <span>{s.name}</span>
-                  <strong>{s.percentage}%</strong>
+              <Tooltip
+                key={s.name}
+                title={`${s.name}: ${s.percentage}% attendance · Target 75%`}
+                arrow
+              >
+                <div
+                  style={{ marginTop: 16 }}
+                  tabIndex={0}
+                  aria-label={`${s.name}: ${s.percentage}% attendance`}
+                >
+                  <div className="subject-attendance-label">
+                    <span>{s.name}</span>
+                    <strong>{s.percentage}%</strong>
+                  </div>
+                  <div className="subject-attendance-track">
+                    <div
+                      className="attendance-fill"
+                      style={{
+                        width: s.percentage + "%",
+                        animationDelay: index * 0.1 + "s",
+                      }}
+                    />
+                    <span className="attendance-target" />
+                  </div>
                 </div>
-                <div className="subject-attendance-track">
-                  <div
-                    className="attendance-fill"
-                    style={{
-                      width: s.percentage + "%",
-                      animationDelay: index * 0.1 + "s",
-                    }}
-                  />
-                  <span className="attendance-target" />
-                </div>
-              </div>
+              </Tooltip>
             ))
           ) : (
             <p>Your subject insights will appear after academic assignment.</p>
