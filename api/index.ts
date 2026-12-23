@@ -92,6 +92,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     const c = await authenticate(req),
       { db, user, profile } = c;
+    if (path === 'auth/logout' && method === 'POST') {
+      const response = await fetch(process.env.SUPABASE_URL + '/auth/v1/logout?scope=local', {method:'POST',headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY!,Authorization:req.headers.authorization!}});
+      if(!response.ok && response.status!==401)throw new HttpError(502,'Unable to close the remote session.');
+      return res.status(204).end();
+    }
     if (path === "auth/me") {
       if (method === "PUT") {
         const input = z

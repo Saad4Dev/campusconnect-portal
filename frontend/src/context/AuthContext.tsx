@@ -95,6 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateProfile = useCallback((profile: UserProfile) => { setUser(profile); localStorage.setItem(USER_KEY, JSON.stringify(profile)) }, [])
 
   const logout = useCallback(() => {
+    const current = localStorage.getItem(TOKEN_KEY)
+    if (current && !current.startsWith('demo:')) void api.post('/auth/logout', {}, {headers:{Authorization:`Bearer ${current}`}}).catch(() => {})
     localStorage.removeItem('campusconnect_refresh')
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(USER_KEY)
