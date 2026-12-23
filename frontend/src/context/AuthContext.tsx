@@ -47,7 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(data)
         localStorage.setItem(USER_KEY, JSON.stringify(data))
       } catch {
-        localStorage.removeItem(TOKEN_KEY)
+        localStorage.removeItem('campusconnect_refresh')
+    localStorage.removeItem(TOKEN_KEY)
         localStorage.removeItem(USER_KEY)
         setToken(null)
         setUser(null)
@@ -65,6 +66,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: normalizedEmail,
       password,
     })
+    if ('verificationRequired' in data) throw new Error('Check your email to confirm your account, then sign in.')
+    if ('refreshToken' in data) localStorage.setItem('campusconnect_refresh', String(data.refreshToken))
     localStorage.setItem(TOKEN_KEY, data.token)
     localStorage.setItem(USER_KEY, JSON.stringify(data.user))
     setToken(data.token)
@@ -81,6 +84,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       division: input.division?.trim() || null,
       phoneNumber: input.phoneNumber?.trim() || null,
     })
+    if ('verificationRequired' in data) throw new Error('Check your email to confirm your account, then sign in.')
+    if ('refreshToken' in data) localStorage.setItem('campusconnect_refresh', String(data.refreshToken))
     localStorage.setItem(TOKEN_KEY, data.token)
     localStorage.setItem(USER_KEY, JSON.stringify(data.user))
     setToken(data.token)
@@ -90,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateProfile = useCallback((profile: UserProfile) => { setUser(profile); localStorage.setItem(USER_KEY, JSON.stringify(profile)) }, [])
 
   const logout = useCallback(() => {
+    localStorage.removeItem('campusconnect_refresh')
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(USER_KEY)
     setToken(null)

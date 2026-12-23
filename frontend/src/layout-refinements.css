@@ -679,3 +679,12 @@
 .attendance-fill.below-target { background: #e78585; }
 .timetable-class.is-current { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .timetable-live-status { display: inline-block; margin-left: 8px; color: var(--accent); font-weight: 650; font-size: 11px; letter-spacing: 0; text-transform: none; }
+/* Academic portal palette: navy foundations, royal blue accents, clear reading surfaces. */
+:root { --bg:#0c1425; --surface:#152138; --line:#2a3b58; --text:#edf3ff; --muted:#a6b5cb; --accent:#91b4ff; }
+:root[data-theme=light] { --bg:#f4f6fb; --surface:#fff; --line:#ccd6e7; --text:#172b4d; --muted:#526580; --accent:#285ac4; }
+.workspace-sidebar,.workspace-header { background:var(--surface); }
+.workspace-sidebar a.active { background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent); }
+.demo-strip { background:color-mix(in srgb,var(--accent) 9%,var(--bg));border-color:var(--line); }
+.dashboard-banner,.auth-story { background:linear-gradient(120deg,#172b51,#254f92); }
+.panel-card,.dashboard-panel { border-color:var(--line); }
+.resource-grid article p { overflow-wrap:anywhere; }

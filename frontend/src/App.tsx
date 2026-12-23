@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 
+const LivePortal = lazy(() => import('./pages/LivePortal'))
+const AccountPage = lazy(() => import('./pages/AccountPage'))
 const AppShell = lazy(() => import('./components/AppShell').then(m => ({ default: m.AppShell })))
 import { useAuth } from './context/AuthContext'
 const AiAssistantPage = lazy(() => import('./pages/AiAssistantPage').then(m => ({ default: m.AiAssistantPage })))
@@ -45,7 +47,7 @@ function ProtectedLayout() {
 
   return (
     <AppShell>
-      <Outlet />
+      {token.startsWith('demo:') ? <Outlet /> : <LivePortal key={location.pathname} />}
     </AppShell>
   )
 }
@@ -64,6 +66,8 @@ export default function App() {
   return (
     <Suspense fallback={<LoadingScreen />}><Routes>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/auth/callback" element={<AccountPage />} />
+      <Route path="/account" element={<AccountPage />} />
       <Route path="/login" element={<PublicOnlyRoute />} />
       <Route element={<ProtectedLayout />}>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />

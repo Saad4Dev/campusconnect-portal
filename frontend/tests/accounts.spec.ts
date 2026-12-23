@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test'
+import {readFileSync,existsSync} from 'node:fs'
+const fixture=existsSync('../.env.qa.local')?JSON.parse(readFileSync('../.env.qa.local','utf8')):null
+for(const width of [390,768,1440])test(`real account workspace ${width}`,async({page})=>{
+ test.skip(!fixture,'Requires privately provisioned backend QA accounts')
+ await page.setViewportSize({width,height:900})
+ await page.goto('/login')
+ await page.getByRole('textbox',{name:'Email address',exact:true}).fill(fixture.accounts[2].email)
+ await page.locator('input[type=password]').fill(fixture.accounts[2].password)
+ await page.getByRole('button',{name:'Sign in to workspace',exact:true}).click()
+ await expect(page.locator('h1')).toContainText('Your campus workspace')
+ await expect(page.getByText('Sample campus data',{exact:true})).toHaveCount(0)
+ await page.getByLabel('New task',{exact:true}).fill('Browser persistence '+width)
+ await page.getByRole('button',{name:'Add task',exact:true}).click()
+ await expect(page.getByText('Browser persistence '+width,{exact:true})).toBeVisible()
+ await page.reload()
+ await expect(page.getByText('Browser persistence '+width,{exact:true})).toBeVisible()
+ for(const route of ['attendance','timetable','notices','resources','opportunities','hub','ai-assistant','profile']){
+  await page.goto('/'+route)
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.getByText('Unable to load this page. Please try again.',{exact:true})).toHaveCount(0)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy()
+  await page.screenshot({path:`test-results/accounts-${width}-${route}.png`,fullPage:true})
+ }
+})

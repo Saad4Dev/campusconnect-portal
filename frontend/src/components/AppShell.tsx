@@ -53,7 +53,7 @@ const navigation = [
   { path: "/profile", label: "My profile", icon: UserRound },
 ];
 export function AppShell({ children }: { children: ReactNode }) {
-  const { user, logout, login } = useAuth(),
+  const { user, token, logout, login } = useAuth(),
     location = useLocation();
   useLayoutEffect(() => {
     // Reset the document and any scrollable content ancestors on route changes.
@@ -83,15 +83,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       .then(({ data }) => {
         if (active) {
           setNoticeIds(data.map((n) => n.id));
-          if (location.pathname === "/notices")
+          if (location.pathname === "/notices") {
             setSeenNotices(data.map((n) => n.id));
+            if (token && !token.startsWith('demo:')) void Promise.all(data.map(n => api.post('/interactions', {publicationId:n.id,kind:'notification_read'}))).catch(() => {});
+          } else if (token && !token.startsWith('demo:')) {
+            void api.get<Array<{kind:string,publication_id:number}>>('/interactions').then(r => { if(active) setSeenNotices(r.data.filter(v=>v.kind==='notification_read').map(v=>v.publication_id)); }).catch(() => {});
+          }
         }
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [location.pathname, user?.id, setSeenNotices]);
+  }, [location.pathname, user?.id, token, setSeenNotices]);
   const unreadCount = noticeIds.filter(
     (id) => !seenNotices.includes(id),
   ).length;
@@ -379,8 +383,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </nav>
           </DialogContent>
         </Dialog>
-        {DEMO_MODE && (
+        {DEMO_MODE && token?.startsWith("demo:") && (
           <div className="demo-strip">
+            <button className="button-ghost" onClick={() => { if (!window.confirm('Reset all guest preview records and activity on this device?')) return; for (const key of Object.keys(localStorage)) { if (key.startsWith('campusconnect_') && !['campusconnect_token','campusconnect_user','campusconnect_refresh','campusconnect_theme'].includes(key)) localStorage.removeItem(key); } logout(); window.location.assign('/login'); }}>Reset preview</button>
             <label>
               Explore as{" "}
               <select
@@ -425,7 +430,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             CampusConnect <span>·</span> A better campus experience.
           </span>
           <span>
-            {DEMO_MODE
+            {token?.startsWith("demo:")
               ? "Sample campus data"
               : "Institution workspace"}
           </span>

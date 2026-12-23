@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Alert, Button, TextField, MenuItem } from "@mui/material";
+import { Alert, Button, TextField } from "@mui/material";
 import {
   ArrowUpRight,
   GraduationCap,
@@ -39,11 +39,13 @@ export function LoginPage() {
     setBusy(true);
     setError("");
     try {
+      localStorage.setItem("campusconnect_guest_entry", "1");
       await login(a.email, a.password);
       navigate(destination);
     } catch {
       setError("Unable to open the preview. Please try again.");
     } finally {
+      localStorage.removeItem("campusconnect_guest_entry");
       setBusy(false);
     }
   };
@@ -155,7 +157,7 @@ export function LoginPage() {
             </div>
           )}
           <div className="auth-divider">
-            <span>{DEMO_MODE ? "or sign in to your preview profile" : "welcome back"}</span>
+            <span>{DEMO_MODE ? "or sign in to your account" : "welcome back"}</span>
           </div>
           <div className="auth-tabs">
             <button
@@ -174,7 +176,7 @@ export function LoginPage() {
                 setError("");
               }}
             >
-              {DEMO_MODE ? "Create preview profile" : "Register"}
+              {DEMO_MODE ? "Create account" : "Register"}
             </button>
           </div>
           <form
@@ -225,25 +227,11 @@ export function LoginPage() {
                 mode === "register" ? "new-password" : "current-password"
               }
               slotProps={{
-                htmlInput: { minLength: mode === "register" ? 8 : 1 },
+                htmlInput: { minLength: mode === "register" ? 12 : 1 },
               }}
             />
-            {mode === "register" && (
-              <TextField
-                select
-                label="Preview role"
-                value={form.role}
-                onChange={(e) =>
-                  setForm({ ...form, role: e.target.value as Role })
-                }
-              >
-                {demoAccounts.map((a) => (
-                  <MenuItem key={a.role} value={a.user.role}>
-                    {a.role}
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
+            {mode === "register" && <p>New accounts join as students. Your campus administrator assigns staff roles.</p>}
+            <a href="/account">Forgot your password?</a>
             <Button
               type="submit"
               disabled={busy}

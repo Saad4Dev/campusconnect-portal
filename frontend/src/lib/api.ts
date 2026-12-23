@@ -1,16 +1,24 @@
 import axios from 'axios'
-import { DEMO_MODE, demoAdapter } from './demoService'
-
-export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? '/api',
-  timeout: 10000,
-  ...(DEMO_MODE ? { adapter: demoAdapter } : {}),
+import { demoAdapter } from './demoService'
+export const api=axios.create({baseURL:'/api',timeout:15000})
+api.interceptors.request.use(config=>{
+ const token=localStorage.getItem('campusconnect_token')
+ if(token?.startsWith('demo:')||localStorage.getItem('campusconnect_guest_entry')==='1')config.adapter=demoAdapter
+ else if(token)config.headers.Authorization=`Bearer ${token}`
+ return config
 })
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('campusconnect_token')
-  if (token && !token.startsWith('demo:')) {
-    config.headers.Authorization = `Bearer ${token}`
+let refreshing:Promise<string>|null=null
+api.interceptors.response.use(r=>r,async error=>{
+ const request=error.config
+ if(error.response?.status===401&&request&&!request._retried&&!['/auth/login','/auth/register','/auth/refresh','/auth/recover'].includes(request.url)){
+  const refreshToken=localStorage.getItem('campusconnect_refresh')
+  if(refreshToken){
+   request._retried=true
+   refreshing??=axios.post('/api/auth/refresh',{refreshToken}).then(({data})=>{localStorage.setItem('campusconnect_token',data.token);localStorage.setItem('campusconnect_refresh',data.refreshToken);return data.token}).finally(()=>{refreshing=null})
+   request.headers.Authorization=`Bearer ${await refreshing}`
+   return api(request)
   }
-  return config
+ }
+ if(error.response?.data?.message)error.message=error.response.data.message
+ return Promise.reject(error)
 })

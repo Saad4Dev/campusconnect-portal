@@ -9,20 +9,20 @@ export function AppTheme({ children }: { children: ReactNode }) {
         palette: {
           mode,
           primary: {
-            main: mode === "dark" ? "#63d6b4" : "#176449",
+            main: mode === "dark" ? "#91b4ff" : "#285ac4",
             contrastText: mode === "dark" ? "#0b1818" : "#ffffff",
           },
           secondary: {
-            main: mode === "dark" ? "#63d6b4" : "#176449",
+            main: mode === "dark" ? "#91b4ff" : "#285ac4",
             contrastText: mode === "dark" ? "#0b1818" : "#ffffff",
           },
           background: {
-            default: mode === "dark" ? "#10171e" : "#f1f5f2",
-            paper: mode === "dark" ? "#182129" : "#ffffff",
+            default: mode === "dark" ? "#0c1425" : "#f4f6fb",
+            paper: mode === "dark" ? "#152138" : "#ffffff",
           },
           text: {
-            primary: mode === "dark" ? "#edf2f5" : "#213c31",
-            secondary: mode === "dark" ? "#a5b8c4" : "#52695e",
+            primary: mode === "dark" ? "#edf2f5" : "#172b4d",
+            secondary: mode === "dark" ? "#a5b8c4" : "#526580",
           },
         },
         typography: {

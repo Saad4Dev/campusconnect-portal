@@ -221,38 +221,12 @@ for (const viewport of [
     }
   });
 }
-test("invalid login, registration, role switching and sign out", async ({
-  page,
-}) => {
-  await page.goto("/login");
-  await page
-    .getByRole("textbox", { name: /Email address/ })
-    .fill("invalid@example.edu");
-  await page.getByLabel(/Password/).fill("wrong-password");
-  await page.getByRole("button", { name: "Sign in to workspace" }).click();
-  await expect(page.getByText("Email or password is incorrect.")).toBeVisible();
-  await page
-    .getByRole("button", { name: "Create preview profile", exact: true })
-    .click();
-  await page.getByRole("textbox", { name: /Full name/ }).fill("Demo Visitor");
-  await page
-    .getByRole("textbox", { name: /Email address/ })
-    .fill(`visitor${Date.now()}@example.edu`);
-  await page.getByLabel(/Password/).fill("Visitor123!");
-  await page
-    .getByRole("button", { name: "Create account", exact: true })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: /Welcome back, Demo/ }),
-  ).toBeVisible();
+test("guest role switching and sign out", async ({ page }) => {
+  await enter(page);
   await page.getByLabel("Preview role", { exact: true }).selectOption("ADMIN");
-  await expect(
-    page.locator(".sidebar-user").getByText("Priya Desai"),
-  ).toBeVisible();
+  await expect(page.locator(".sidebar-user").getByText("Priya Desai")).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(
-    page.getByRole("button", { name: "Explore Preview", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Explore Preview", exact: true })).toBeVisible();
 });
 test("corrupt stored profile does not crash the application", async ({
   page,
