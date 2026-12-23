@@ -114,9 +114,7 @@ export default function LivePortal() {
       setBusy(false);
     }
   };
-  const canPublish =
-    ["FACULTY", "HOD", "ADMIN"].includes(user?.role || "") ||
-    ["discussions", "projects", "lost-found"].includes(module);
+  const canPublish = user?.department !== "Not assigned" && (["FACULTY", "HOD", "ADMIN"].includes(user?.role || "") || ["discussions", "projects", "lost-found"].includes(module));
   return (
     <Stack spacing={3}>
       <PageHeader
@@ -135,7 +133,6 @@ export default function LivePortal() {
         </Alert>
       )}
       {user?.department === "Not assigned" &&
-        user?.role !== "ADMIN" &&
         path === "dashboard" && <MembershipRequest />}
       {user?.role === "ADMIN" && path === "dashboard" && <details className="panel-card" style={{padding:20}}><summary>Manage academic records and access</summary><AcademicManager /></details>}
       {module === "resources" && <DocumentUpload />}
