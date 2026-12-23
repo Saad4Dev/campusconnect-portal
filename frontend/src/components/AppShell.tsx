@@ -137,10 +137,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <X size={20} />
       </button>
       <div className="campus-selector">
-        <span className="campus-initial">N</span>
+        <span className="campus-initial">{token?.startsWith("demo:") ? "N" : "C"}</span>
         <div>
-          <strong>Northbridge University</strong>
-          <small>Academic year 2026–27</small>
+          <strong>{token?.startsWith("demo:") ? "Northbridge University" : "CampusConnect Portal"}</strong>
+          <small>{token?.startsWith("demo:") ? "Sample campus" : user?.department || "Academic workspace"}</small>
         </div>
         <span className="online-dot" />
       </div>
