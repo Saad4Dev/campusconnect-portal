@@ -55,7 +55,7 @@ const navigation = [
   { path: "/profile", label: "My profile", icon: UserRound },
 ];
 export function AppShell({ children }: { children: ReactNode }) {
-  const { user, token, logout, login } = useAuth(),
+  const { user, token, logout, login, sessionError } = useAuth(),
     location = useLocation();
   const contentRef = useRef<HTMLElement>(null);
   usePageEntrances(contentRef, `${location.pathname}:${user?.id}`);
@@ -393,6 +393,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </MuiMenu>
           </div>
         </header>
+        {sessionError && <Alert severity="warning" action={<button type="button" onClick={() => window.location.reload()}>Reconnect</button>}>{sessionError}</Alert>}
         {roleError && (
           <Alert severity="error" onClose={() => setRoleError("")}>
             {roleError}

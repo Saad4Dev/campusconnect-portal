@@ -22,6 +22,9 @@ export function AcademicManager() {
     [values, setValues] = useState<Record<string, string>>({}),
     [message, setMessage] = useState(""),
     [editing, setEditing] = useState<number | null>(null);
+  const [invitation, setInvitation] = useState({ fullName: "", email: "", role: "STUDENT" });
+  const [inviting, setInviting] = useState(false);
+  const [invitationFeedback, setInvitationFeedback] = useState({ error: false, message: "" });
   const memberships = usePagedRecords<{
     id: number;
     profiles: { full_name: string };
@@ -227,6 +230,27 @@ export function AcademicManager() {
             </Button>
           </div>
         ))}
+        <h3>Invite to CampusConnect</h3>
+        <p>Send a secure invitation. The recipient chooses their own password.</p>
+        <form onSubmit={async (event) => {
+          event.preventDefault(); setInviting(true); setInvitationFeedback({ error: false, message: "" });
+          try {
+            const { data } = await api.post("/admin/invitations", invitation);
+            setInvitationFeedback({ error: false, message: data.message });
+            setInvitation({ fullName: "", email: "", role: "STUDENT" }); profiles.reload();
+          } catch (error) { setInvitationFeedback({ error: true, message: error instanceof Error ? error.message : "Unable to send the invitation. Please try again." }); }
+          finally { setInviting(false); }
+        }}>
+          <Stack spacing={2}>
+            {invitationFeedback.message && <Alert severity={invitationFeedback.error ? "error" : "info"}>{invitationFeedback.message}</Alert>}
+            <TextField required label="Invitee name" value={invitation.fullName} disabled={inviting} onChange={e => setInvitation({ ...invitation, fullName: e.target.value })} slotProps={{ htmlInput: { minLength: 2, maxLength: 120 } }} />
+            <TextField required type="email" label="Invitee email" value={invitation.email} disabled={inviting} onChange={e => setInvitation({ ...invitation, email: e.target.value })} />
+            <TextField select label="Invitation role" value={invitation.role} disabled={inviting} onChange={e => setInvitation({ ...invitation, role: e.target.value })}>
+              {[["STUDENT", "Student"], ["FACULTY", "Faculty"], ["HOD", "Department head"], ["ADMIN", "Administrator"]].map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+            </TextField>
+            <Button type="submit" variant="contained" loading={inviting} disabled={inviting}>Send invitation</Button>
+          </Stack>
+        </form>
         <h3>Assign staff role</h3>
         <TextField
           label="Profile ID"

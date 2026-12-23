@@ -4,7 +4,8 @@
     "site_url": "https://campusconnect-portal-mu.vercel.app",
     "additional_redirect_urls": [
       "https://campusconnect-portal-mu.vercel.app/auth/callback",
-      "http://localhost:4287/auth/callback"
+      "http://localhost:4287/auth/callback",
+      "https://campusconnect-portal-mu.vercel.app/auth/callback?recovery=1"
     ],
     "enable_signup": true,
     "enable_anonymous_sign_ins": false,
@@ -25,6 +26,20 @@
         "pass": "env(BREVO_SMTP_PASSWORD)",
         "admin_email": "env(BREVO_SENDER_EMAIL)",
         "sender_name": "CampusConnect"
+      },
+      "template": {
+        "confirmation": {
+          "subject": "Confirm your CampusConnect email",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Reset your CampusConnect password",
+          "content_path": "./supabase/templates/recovery.html"
+        },
+        "invite": {
+          "subject": "Your invitation to CampusConnect",
+          "content_path": "./supabase/templates/invite.html"
+        }
       }
     },
     "rate_limit": {

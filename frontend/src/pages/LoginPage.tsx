@@ -1,263 +1,65 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { Alert, Button, TextField } from "@mui/material";
-import {
-  ArrowUpRight,
-  GraduationCap,
-  BookOpen,
-  Users,
-  CalendarDays,
-  Check,
-  ArrowRight,
-} from "lucide-react";
-import { useAuth } from "../context/AuthContext";
-import { demoAccounts } from "../lib/demoAuth";
-import { DEMO_MODE } from "../lib/demoService";
-import type { Role } from "../types";
+import { useEffect, useState } from 'react'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { Alert, Button, TextField } from '@mui/material'
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
+import axios from 'axios'
+import { useAuth } from '../context/AuthContext'
+import { demoAccounts } from '../lib/demoAuth'
+import { DEMO_MODE } from '../lib/demoService'
+import { AuthLayout } from '../components/AuthLayout'
+import { PasswordField } from '../components/PasswordField'
+import { EmailRequest } from '../components/EmailRequest'
+import type { Role } from '../types'
 export function LoginPage() {
-  const location = useLocation();
-  const requested = location.state?.from;
-  const destination = typeof requested === "string" && /^\/(dashboard|profile|attendance|timetable|notices|resources|opportunities|hub|ai-assistant)$/.test(requested) ? requested : "/dashboard";
-  useEffect(() => { document.title = "CampusConnect · Explore your campus" }, []);
-  const { login, register } = useAuth(),
-    navigate = useNavigate();
-  const [mode, setMode] = useState<"login" | "register">("login"),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  const [form, setForm] = useState({
-    fullName: "",
-    email: "",
-    password: "",
-    role: "STUDENT" as Role,
-    yearOfStudy: "Year 3",
-    division: "A",
-    phoneNumber: "",
-  });
-  const [selectedRole, setSelectedRole] = useState("STUDENT");
+  const location = useLocation(), requested = location.state?.from
+  const destination = typeof requested === 'string' && /^\/(dashboard|profile|attendance|timetable|notices|resources|opportunities|hub|ai-assistant)$/.test(requested) ? requested : '/dashboard'
+  const { login, register } = useAuth(), navigate = useNavigate()
+  const [mode, setMode] = useState<'login' | 'register'>('login'), [busy, setBusy] = useState(false), [error, setError] = useState(''), [errorCode, setErrorCode] = useState('')
+  const [confirmationEmail, setConfirmationEmail] = useState('')
+  const [form, setForm] = useState({ fullName: '', email: '', password: '', confirmPassword: '', role: 'STUDENT' as Role })
+  const [previewing, setPreviewing] = useState(false)
+  const pending = busy || previewing
+  const [selectedRole, setSelectedRole] = useState('STUDENT')
+  useEffect(() => { document.title = mode === 'login' ? 'Sign in · CampusConnect' : 'Create account · CampusConnect' }, [mode])
+  const switchMode = (value: 'login' | 'register') => { setMode(value); setError(''); setErrorCode(''); setConfirmationEmail(''); setForm(current => ({ ...current, password: '', confirmPassword: '' })) }
   const startDemo = async () => {
-    const a = demoAccounts.find((a) => a.user.role === selectedRole)!;
-    setBusy(true);
-    setError("");
-    try {
-      localStorage.setItem("campusconnect_guest_entry", "1");
-      await login(a.email, a.password);
-      navigate(destination);
-    } catch {
-      setError("Unable to open the preview. Please try again.");
-    } finally {
-      localStorage.removeItem("campusconnect_guest_entry");
-      setBusy(false);
-    }
-  };
-  return (
-    <div className="auth-layout">
-      <section className="auth-story">
-        <a className="workspace-brand" href="/login">
-          <span className="brand-icon">
-            <GraduationCap size={27} />
-          </span>
-          <span>
-            Campus<span className="brand-light">Connect</span>
-            <small>YOUR CAMPUS. CONNECTED.</small>
-          </span>
-        </a>
-        <div className="auth-story-content">
-          <span className="banner-tag">
-            <span className="online-dot" /> A BETTER CAMPUS EXPERIENCE
-          </span>
-          <h1>
-            One campus.
-            <br />
-            Endless
-            <br />
-            <em>possibilities.</em>
-          </h1>
-          <p>
-            Less juggling. More discovering. Bring your academics, community,
-            and ambitions together in one thoughtful workspace.
-          </p>
-          <div className="auth-features">
-            {[
-              { icon: BookOpen, text: "Stay on top of your academic journey" },
-              {
-                icon: Users,
-                text: "Find your people. Build something together.",
-              },
-              {
-                icon: CalendarDays,
-                text: "Keep your whole campus in the loop",
-              },
-            ].map(({ icon: Icon, text }) => (
-              <div key={text}>
-                <span>
-                  <Icon size={19} />
-                </span>
-                {text}
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="auth-bottom">
-          <span>BUILT FOR THE WAY CAMPUS WORKS.</span>
-          <span>✦</span>
-        </div>
-        <div className="auth-decoration" aria-hidden="true" />
-      </section>
-      <section className="auth-panel">
-        <div className="auth-topline">
-          <span>Academics meet possibility.</span>
-          <span className="portal-badge">Campus workspace</span>
-        </div>
-        <div className="auth-form-wrap">
-          <p className="eyebrow">MAKE YOURSELF AT HOME</p>
-          <h2>
-            {mode === "login"
-              ? "Your campus, connected."
-              : "Start your campus journey."}
-          </h2>
-          <p className="auth-description">
-            {DEMO_MODE
-              ? "Explore a complete campus experience. No institution account needed."
-              : "Sign in with your institutional account."}
-          </p>
-          {error && (
-            <Alert severity="error" role="alert" sx={{ mb: 2 }}>
-              {error}
-            </Alert>
-          )}
-          {DEMO_MODE && (
-            <div className="explore-card">
-              <div className="explore-label">
-                <span className="online-dot" />
-                <strong>A campus worth exploring</strong>
-                <span>PREVIEW</span>
-              </div>
-              <p>Step into a role and see how everything connects.</p>
-              <div className="demo-role-grid">
-                {demoAccounts.map((a) => (
-                  <button
-                    key={a.role}
-                    className={selectedRole === a.user.role ? "selected" : ""}
-                    onClick={() => setSelectedRole(a.user.role)}
-                  >
-                    <span>{a.role}</span>
-                    {selectedRole === a.user.role && <Check size={15} />}
-                  </button>
-                ))}
-              </div>
-              <button
-                className="button-primary explore-button"
-                disabled={busy}
-                aria-busy={busy}
-                onClick={() => void startDemo()}
-              >
-                {busy ? "Opening your workspace…" : "Explore Preview"}
-                <ArrowUpRight size={18} />
-              </button>
-              <small>Sample records only. Changes stay on this device.</small>
-            </div>
-          )}
-          <div className="auth-divider">
-            <span>{DEMO_MODE ? "or sign in to your account" : "welcome back"}</span>
-          </div>
-          <div className="auth-tabs">
-            <button
-              type="button"
-              aria-pressed={mode === "login"}
-              className={mode === "login" ? "active" : ""}
-              onClick={() => {
-                setMode("login");
-                setError("");
-              }}
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === "register"}
-              className={mode === "register" ? "active" : ""}
-              onClick={() => {
-                setMode("register");
-                setError("");
-              }}
-            >
-              {DEMO_MODE ? "Create account" : "Register"}
-            </button>
-          </div>
-          <form
-            className="auth-form"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setBusy(true);
-              setError("");
-              try {
-                if (mode === "login") await login(form.email, form.password);
-                else await register(form);
-                navigate(destination);
-              } catch (e) {
-                setError(
-                  e instanceof Error
-                    ? e.message
-                    : "Please review your details.",
-                );
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            {mode === "register" && (
-              <TextField
-                required
-                label="Full name"
-                value={form.fullName}
-                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                autoComplete="name"
-              />
-            )}
-            <TextField
-              required
-              type="email"
-              label="Email address"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              autoComplete="username"
-            />
-            <TextField
-              required
-              type="password"
-              label="Password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              autoComplete={
-                mode === "register" ? "new-password" : "current-password"
-              }
-              slotProps={{
-                htmlInput: { minLength: mode === "register" ? 12 : 1 },
-              }}
-            />
-            {mode === "register" && <p>New accounts join as students. Your campus administrator assigns staff roles.</p>}
-            <a href="/account">Forgot your password?</a>
-            <Button
-              type="submit"
-              disabled={busy}
-              loading={busy}
-              variant="outlined"
-              endIcon={<ArrowRight size={16} />}
-            >
-              {busy
-                ? "Please wait…"
-                : mode === "login"
-                  ? "Sign in to workspace"
-                  : "Create account"}
-            </Button>
-          </form>
-        </div>
-        <p className="auth-footnote">
-          {DEMO_MODE
-            ? "Northbridge University · Sample campus data"
-            : "CampusConnect · Connected campus management"}
-        </p>
-      </section>
+    const account = demoAccounts.find(a => a.user.role === selectedRole)!
+    setPreviewing(true); setError(''); setErrorCode('')
+    try { localStorage.setItem('campusconnect_guest_entry', '1'); await login(account.email, account.password); navigate(destination) }
+    catch { setError('Unable to open the preview. Please try again.') }
+    finally { localStorage.removeItem('campusconnect_guest_entry'); setPreviewing(false) }
+  }
+  return <AuthLayout title={confirmationEmail ? 'Check your inbox' : mode === 'login' ? 'Sign in to CampusConnect' : 'Create your account'} description={confirmationEmail ? 'Confirm your email address to open your campus workspace.' : mode === 'login' ? 'Welcome back. Sign in to continue to your workspace.' : 'Get started with your name, email and a secure password.'}>
+    <div className="auth-tabs">
+      <button type="button" disabled={pending} aria-pressed={mode === 'login'} className={mode === 'login' ? 'active' : ''} onClick={() => switchMode('login')}>Sign in</button>
+      <button type="button" disabled={pending} aria-pressed={mode === 'register'} className={mode === 'register' ? 'active' : ''} onClick={() => switchMode('register')}>Create account</button>
     </div>
-  );
+    {error && <Alert severity={errorCode === 'email_not_confirmed' ? 'warning' : 'error'} role="alert">{error}</Alert>}
+    {errorCode === 'email_not_confirmed' && <EmailRequest email={form.email} />}
+    {confirmationEmail ? <section className="auth-confirmation" aria-label="Email confirmation requested">
+      <p>If this address is eligible, use the confirmation link sent to <strong>{confirmationEmail}</strong>.</p><p>Already have an account? Sign in or <Link to="/account">reset your password</Link>.</p>
+      <EmailRequest email={confirmationEmail} /><p className="auth-help">Check spam or junk, confirm the address is correct, and allow a few minutes. Links expire after 30 minutes.</p>
+      <Button onClick={() => switchMode('login')}>Back to sign in</Button>
+    </section> : <form className="auth-form" onSubmit={async e => {
+      e.preventDefault(); setError(''); setErrorCode('')
+      if (mode === 'register' && form.password !== form.confirmPassword) { setError('The passwords do not match. Please check both fields.'); return }
+      setBusy(true)
+      try {
+        if (mode === 'login') { await login(form.email, form.password); navigate(destination) }
+        else { const result = await register(form); if (result.verificationRequired) { setConfirmationEmail(form.email.trim().toLowerCase()); setForm(current => ({ ...current, password: '', confirmPassword: '' })) } else navigate(destination) }
+      } catch (error) { setError(error instanceof Error ? error.message : 'Please check your details and try again.'); if (axios.isAxiosError(error)) setErrorCode(error.response?.data?.code || '') }
+      finally { setBusy(false) }
+    }}>
+      {mode === 'register' && <TextField required label="Full name" autoComplete="name" value={form.fullName} disabled={pending} onChange={e => setForm({ ...form, fullName: e.target.value })} slotProps={{ htmlInput: { minLength: 2, maxLength: 120 } }} />}
+      <TextField required label="Email address" type="email" autoComplete="username" disabled={pending} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} slotProps={{ htmlInput: { maxLength: 254 } }} />
+      <PasswordField value={form.password} disabled={pending} onChange={e => setForm({ ...form, password: e.target.value })} minimum={mode === 'register' ? 12 : 1} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} helperText={mode === 'register' ? 'Use at least 12 characters. A longer passphrase is easier to remember.' : undefined} />
+      {mode === 'register' && <PasswordField label="Confirm password" value={form.confirmPassword} disabled={pending} onChange={e => setForm({ ...form, confirmPassword: e.target.value })} minimum={12} autoComplete="new-password" />}
+      {mode === 'login' ? <Link className="auth-forgot" to="/account">Forgot your password?</Link> : <p className="auth-help">New accounts join as students. Campus administrators manage staff access.</p>}
+      <Button type="submit" variant="contained" loading={busy} disabled={pending} endIcon={<ArrowRight size={17} />}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in to workspace' : 'Create account'}</Button>
+    </form>}
+    {DEMO_MODE && <section className="explore-card compact-preview" aria-label="Guest preview"><div className="auth-preview-heading"><strong>Explore without an account</strong><span>PREVIEW</span></div>
+      <div className="demo-role-grid">{demoAccounts.map(account => <button type="button" key={account.role} disabled={pending} aria-pressed={selectedRole === account.user.role} className={selectedRole === account.user.role ? 'selected' : ''} onClick={() => setSelectedRole(account.user.role)}><span>{account.role}</span>{selectedRole === account.user.role && <Check size={14} />}</button>)}</div>
+      <Button fullWidth variant="outlined" loading={previewing} disabled={pending} onClick={() => void startDemo()} endIcon={<ArrowUpRight size={17} />}>Explore Preview</Button><small>Sample campus data · Changes stay on this device.</small>
+    </section>}
+  </AuthLayout>
 }

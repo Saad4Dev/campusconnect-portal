@@ -4,6 +4,7 @@ export class HttpError extends Error {
   constructor(
     public status: number,
     message: string,
+    public code?: string,
   ) {
     super(message);
   }
@@ -43,6 +44,8 @@ export async function authenticate(req: VercelRequest) {
     throw new HttpError(401, "Sign in to continue.");
   const db = client(header.slice(7));
   const { data, error } = await db.auth.getUser(header.slice(7));
+  if (error && (!error.status || error.status >= 500))
+    throw new HttpError(503, "Account services are temporarily unavailable. Please try again shortly.", "auth_unavailable");
   if (error || !data.user)
     throw new HttpError(401, "Your session expired. Sign in again.");
   const [profileResult, rateResult] = await Promise.all([

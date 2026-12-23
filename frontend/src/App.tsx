@@ -35,11 +35,13 @@ function LoadingScreen() {
 
 function ProtectedLayout() {
   const location = useLocation()
-  const { token, loading } = useAuth()
+  const { token, user, loading, sessionError } = useAuth()
 
   if (loading) {
     return <LoadingScreen />
   }
+
+  if (token && !user && sessionError) return <main className="recovery-screen"><section className="panel-card" style={{ padding: 28 }}><h1>Reconnect to your account</h1><p>{sessionError}</p><button className="button-primary" onClick={() => window.location.reload()}>Try again</button></section></main>
 
   if (!token) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />
