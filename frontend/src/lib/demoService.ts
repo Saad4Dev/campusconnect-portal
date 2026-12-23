@@ -68,12 +68,12 @@ function seed(): DemoStore {
     notices: [
       [
         "End-semester examination schedule released",
-        "The semester V examination window begins on 18 December. Review the timetable, bring your campus ID, and contact your mentor for accommodation requests.",
+        `The semester V examination window begins on ${new Date(date(21)).toLocaleDateString("en-IN", {day:"numeric",month:"long"})}. Review the timetable, bring your campus ID, and contact your mentor for accommodation requests.`,
         "EXAM",
         true,
       ],
       [
-        "Campus Innovation Week 2026",
+        `Campus Innovation Week ${new Date().getFullYear()}`,
         "Build something that matters. Join workshops, student showcases, and the 24-hour sustainability hackathon. Registrations close this Friday.",
         "EVENT",
         true,

@@ -96,25 +96,27 @@ interface LostFoundItem {
   updatedAt: string
 }
 
+const relativeDate = (offset: number) => { const value = new Date(); value.setDate(value.getDate() + offset); return value.toISOString(); }
+const upcomingDate = (offset: number) => new Date(relativeDate(offset)).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'})
 const upcomingPrograms = [
   {
     title: 'Industrial Visit',
     status: 'Registration open',
-    date: '14 Dec 2026',
+    date: upcomingDate(7),
     description: 'Site visit to an IT services hub with report submission and certificate tracking.',
     icon: <EventAvailable />,
   },
   {
     title: 'Tech Fest',
     status: 'Volunteers needed',
-    date: '18 Dec 2026',
+    date: upcomingDate(14),
     description: 'Project showcase, quiz rounds, and intra-department competitions for students.',
     icon: <Campaign />,
   },
   {
     title: 'Placement Drive',
     status: 'Upcoming',
-    date: '07 Jan 2027',
+    date: upcomingDate(21),
     description: 'Company registration, eligibility tracking, and interview preparation updates.',
     icon: <Workspaces />,
   },
@@ -177,7 +179,7 @@ const initialProjects: ProjectItem[] = [
     demoUrl: '/attendance',
     summary: 'Marks attendance, calculates subject-wise percentage, and highlights defaulters.',
     status: 'Reviewed',
-    submittedAt: '2026-06-10T09:15:00Z',
+    submittedAt: relativeDate(-5),
   },
   {
     id: 2,
@@ -189,7 +191,7 @@ const initialProjects: ProjectItem[] = [
     demoUrl: '/opportunities',
     summary: 'Resume builder, drive notifications, and company-specific preparation notes.',
     status: 'Published',
-    submittedAt: '2026-06-08T15:30:00Z',
+    submittedAt: relativeDate(-7),
   },
 ]
 
@@ -199,7 +201,7 @@ const initialAchievements: AchievementItem[] = [
     title: 'Winner - State Hackathon',
     category: 'Hackathon',
     issuer: 'MHRD Innovation Cell',
-    year: '2026',
+    year: String(new Date().getFullYear()),
     description: 'Built an energy-saving classroom automation prototype with live alerts.',
   },
   {
@@ -207,7 +209,7 @@ const initialAchievements: AchievementItem[] = [
     title: 'AWS Cloud Practitioner',
     category: 'Certification',
     issuer: 'Amazon Web Services',
-    year: '2026',
+    year: String(new Date().getFullYear()),
     description: 'Validated cloud fundamentals, security, and deployment workflow.',
   },
   {
@@ -215,7 +217,7 @@ const initialAchievements: AchievementItem[] = [
     title: 'Inter-Polytechnic Football Runner-up',
     category: 'Sports',
     issuer: 'Regional Division',
-    year: '2025',
+    year: String(new Date().getFullYear()-1),
     description: 'Represented the department at the state-level sports competition.',
   },
 ]
@@ -255,7 +257,7 @@ const initialThreads: ThreadItem[] = [
     author: 'Aarav Sharma',
     replies: 8,
     tags: ['viva', 'dbms', 'revision'],
-    updatedAt: '2026-06-11T11:20:00Z',
+    updatedAt: relativeDate(-3),
   },
   {
     id: 2,
@@ -264,7 +266,7 @@ const initialThreads: ThreadItem[] = [
     author: 'Kavya Desai',
     replies: 5,
     tags: ['java', 'collections', 'coding'],
-    updatedAt: '2026-06-12T05:45:00Z',
+    updatedAt: relativeDate(-1),
   },
 ]
 
@@ -276,7 +278,7 @@ const initialLostFound: LostFoundItem[] = [
     location: 'Library reading room',
     contact: 'student@example.edu',
     description: 'Blue lanyard card with Aarav Sharma name printed on it.',
-    updatedAt: '2026-06-10T16:10:00Z',
+    updatedAt: relativeDate(-4),
   },
   {
     id: 2,
@@ -285,7 +287,7 @@ const initialLostFound: LostFoundItem[] = [
     location: 'Lab 204',
     contact: 'faculty@example.edu',
     description: 'Casio scientific calculator found after the practical session.',
-    updatedAt: '2026-06-12T08:05:00Z',
+    updatedAt: relativeDate(-2),
   },
 ]
 
