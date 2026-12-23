@@ -162,6 +162,8 @@ export function LoginPage() {
           </div>
           <div className="auth-tabs">
             <button
+              type="button"
+              aria-pressed={mode === "login"}
               className={mode === "login" ? "active" : ""}
               onClick={() => {
                 setMode("login");
@@ -171,6 +173,8 @@ export function LoginPage() {
               Sign in
             </button>
             <button
+              type="button"
+              aria-pressed={mode === "register"}
               className={mode === "register" ? "active" : ""}
               onClick={() => {
                 setMode("register");
