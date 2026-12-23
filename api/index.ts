@@ -133,7 +133,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { password } = z
         .object({ password: z.string().min(12).max(128) })
         .parse(body);
-      checked(await db.auth.updateUser({ password }));
+      const response = await fetch(process.env.SUPABASE_URL + '/auth/v1/user', {
+        method:'PUT', headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY!, Authorization:req.headers.authorization!, 'Content-Type':'application/json'},body:JSON.stringify({password})
+      });
+      if(!response.ok)throw new HttpError(400,'Unable to update password. Open a fresh recovery link and use a unique password with at least 12 characters.');
       return res.json({ message: "Password updated." });
     }
     if (path === "admin/roles" && method === "POST") {
