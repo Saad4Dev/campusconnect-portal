@@ -168,7 +168,7 @@ export function DashboardPage() {
               <span>25%</span>
               <span>0%</span>
             </div>
-            <div className="chart-bars">
+            <div className="chart-bars" data-motion-chart="vertical">
               {analytics.map((a, i) => (
                 <Tooltip
                   key={a.subject}

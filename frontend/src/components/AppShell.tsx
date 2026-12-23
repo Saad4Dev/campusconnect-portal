@@ -11,7 +11,8 @@ import {
   useMediaQuery,
   Alert,
 } from "@mui/material";
-import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { usePageEntrances } from "../lib/viewportMotion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -55,6 +56,8 @@ const navigation = [
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, token, logout, login } = useAuth(),
     location = useLocation();
+  const contentRef = useRef<HTMLElement>(null);
+  usePageEntrances(contentRef, `${location.pathname}:${user?.id}`);
   useLayoutEffect(() => {
     // Reset the document and any scrollable content ancestors on route changes.
     const main = document.getElementById("main-content");
@@ -477,6 +480,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
         <main
+          ref={contentRef}
           id="main-content"
           className="workspace-content"
           data-page={location.pathname}

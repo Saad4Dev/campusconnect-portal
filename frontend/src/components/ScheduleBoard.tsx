@@ -1,4 +1,5 @@
 import { WeekNavigator } from "./WeekNavigator";
+import { Save } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, MenuItem, Stack, TextField } from "@mui/material";
 import { api } from "../lib/api";
@@ -151,6 +152,9 @@ export function ScheduleBoard() {
             <div className="flex gap-2">
               <Button
                 disabled={busy || !editing.room || !editing.subject_id}
+                loading={busy}
+                variant="contained"
+                startIcon={<Save size={17} />}
                 onClick={async () => {
                   setBusy(true);
                   try {

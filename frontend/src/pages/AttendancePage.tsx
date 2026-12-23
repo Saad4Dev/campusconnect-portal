@@ -71,7 +71,7 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
         ))}
       </div>
       {data.map((item, index) => (
-        <div className="subject-attendance-row" key={item.subject}>
+        <div className="subject-attendance-row" data-motion-chart="horizontal" key={item.subject}>
           <div className="subject-attendance-label">
             <strong>{item.subject}</strong>
             <AnimatedNumber
@@ -439,7 +439,7 @@ export function AttendancePage() {
               {visibleEntries.map((entry, i) => (
                 <motion.div
                   key={entry.id}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: Math.min(i, 5) * 0.03, duration: 0.3 }}
                 >
@@ -671,6 +671,7 @@ export function AttendancePage() {
                     variant="contained"
                     onClick={() => void handleBulkSubmit()}
                     disabled={submittingBulk || !bulkSubjectId || !bulkDate}
+                    loading={submittingBulk}
                   >
                     {submittingBulk
                       ? "Saving…"

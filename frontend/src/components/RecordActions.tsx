@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Save, Trash2 } from "lucide-react";
 import {
   Alert,
   Button,
@@ -123,7 +124,7 @@ export function RecordActions({
             <Button onClick={() => setMode(null)} disabled={busy}>
               Cancel
             </Button>
-            <Button type="submit" variant="contained" disabled={busy}>
+            <Button type="submit" variant="contained" loading={busy} color={mode === "delete" ? "error" : "primary"} startIcon={mode === "delete" ? <Trash2 size={17} /> : <Save size={17} />}>
               {busy
                 ? "Saving…"
                 : mode === "delete"

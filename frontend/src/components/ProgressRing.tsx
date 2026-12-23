@@ -13,6 +13,7 @@ export function ProgressRing({
     <div className="attendance-insight">
       <div
         className="progress-ring"
+        data-motion-chart="ring"
         role="img"
         aria-label={`${label}: ${amount}%`}
       >

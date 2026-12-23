@@ -6,6 +6,7 @@ import { ExportRecords } from "./ExportRecords";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, MenuItem, Stack, TextField } from "@mui/material";
 import { AnimatedNumber } from "./AnimatedNumber";
+import { Save } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../lib/api";
 type Row = {
@@ -164,7 +165,7 @@ export function LiveAttendance() {
             const matching = report.subjects.find((r) => r.subjectId === s.id);
             const pct = matching?.percentage || 0;
             return (
-              <div key={s.id}>
+              <div key={s.id} data-motion-chart="horizontal">
                 <div className="subject-attendance-label">
                   <strong>{s.name}</strong>
                   <AnimatedNumber value={pct} suffix="%" delay={index * 0.1} />
@@ -284,6 +285,8 @@ export function LiveAttendance() {
                 busy || !subject || (bulk ? !students.length : !student)
               }
               variant="contained"
+              loading={busy}
+              startIcon={<Save size={17} />}
               onClick={() => void save()}
             >
               {busy ? "Saving…" : "Save attendance"}

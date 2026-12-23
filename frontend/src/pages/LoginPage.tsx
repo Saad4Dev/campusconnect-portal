@@ -148,6 +148,7 @@ export function LoginPage() {
               <button
                 className="button-primary explore-button"
                 disabled={busy}
+                aria-busy={busy}
                 onClick={() => void startDemo()}
               >
                 {busy ? "Opening your workspace…" : "Explore Preview"}
@@ -235,6 +236,7 @@ export function LoginPage() {
             <Button
               type="submit"
               disabled={busy}
+              loading={busy}
               variant="outlined"
               endIcon={<ArrowRight size={16} />}
             >

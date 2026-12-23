@@ -13,7 +13,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Search, Pin } from "lucide-react";
+import { Search, Pin, Send } from "lucide-react";
 
 import { Panel } from "../components/Panel";
 import { PageHeader } from "../components/PageHeader";
@@ -178,6 +178,7 @@ export function NoticesPage() {
                 sx={{ height: "100%" }}
                 variant="contained"
                 onClick={() => void createNotice()}
+                startIcon={<Send size={17} />}
               >
                 Publish
               </Button>
@@ -266,7 +267,7 @@ export function NoticesPage() {
         {pinned.length > 0 ? (
           <motion.div
             key="pinned-panel"
-            initial={{ opacity: 0, y: -12 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.3 }}
@@ -306,7 +307,7 @@ export function NoticesPage() {
                     return (
                       <motion.div
                         key={notice.id}
-                        initial={{ opacity: 0, x: -16 }}
+                        initial={false}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.07 }}
                       >
@@ -405,7 +406,7 @@ export function NoticesPage() {
                 <motion.div
                   key={notice.id}
                   layout
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ delay: i * 0.05, duration: 0.3 }}
@@ -461,7 +462,7 @@ export function NoticesPage() {
             {filtered.length === 0 ? (
               <motion.div
                 key="empty"
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
               >
                 <Box

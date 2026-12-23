@@ -1892,3 +1892,132 @@ h3 {
 }
 :root[data-theme=dark] .explore-card{--accent:#B8ACFF}
 :root[data-theme] .auth-divider>span{color:var(--muted)}
+
+/* A little more depth in daylight, with the same Satoshi / Indigo foundations. */
+:root[data-theme="light"] {
+  --soft: #f4f2fd;
+  --line: #dedbf0;
+  --shadow: 0 8px 26px -16px #43358c32;
+}
+:root[data-theme="light"] .workspace-body {
+  background: radial-gradient(ellipse at 95% 0, #e9e4ff99, transparent 600px), var(--bg);
+}
+:root[data-theme="light"] :is(.dashboard-panel, .module-panel, .panel-card, .week-planner) {
+  background: linear-gradient(145deg, #fff 55%, #f8f6ff) !important;
+}
+:root[data-theme="light"] .workspace-sidebar {
+  background: linear-gradient(180deg, #fff 70%, #f5f2ff) !important;
+}
+:root[data-theme="light"] .workspace-nav.active {
+  background: linear-gradient(105deg, #5145cd, #6953d7) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 13px #5145cd24;
+}
+:root[data-theme="light"] .workspace-nav.active svg { color: inherit !important; }
+.nav-count { background: var(--accent-soft); color: var(--accent); }
+.workspace-nav.active .nav-count { background: #ffffff26; color: #fff; }
+:root[data-theme="light"] :is(.overview-stats > .overview-stat:first-child, .module-metrics > .module-metric:first-child) {
+  background: linear-gradient(135deg, #eeebff, #fff) !important;
+  border-color: #cfc7f5 !important;
+}
+:root[data-theme="light"] .list-card { background: #f7f5ff !important; }
+.module-panel-heading h2, .section-heading h2 {
+  border-left: 3px solid var(--accent);
+  padding-left: 11px;
+}
+.MuiTabs-indicator {
+  background: linear-gradient(90deg, #5145cd, #a79af5) !important;
+  height: 3px !important;
+  border-radius: 3px;
+}
+.MuiTab-root.Mui-selected { background: var(--accent-soft); border-radius: 9px 9px 0 0; }
+.MuiMenu-paper, .MuiDialog-paper { border: 1px solid var(--line); }
+.MuiMenu-paper { box-shadow: 0 14px 40px -12px #22154b40 !important; }
+.MuiMenuItem-root { gap: 9px; }
+.MuiButton-root .MuiButton-startIcon svg, .MuiButton-root .MuiButton-endIcon svg { width: 17px; height: 17px; }
+.MuiButton-root[aria-busy="true"] { cursor: progress; }
+:is(.button-primary, .button-secondary, .hero-primary) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  gap: 9px;
+  transition: background-color 160ms, border-color 160ms, box-shadow 160ms, transform 160ms;
+}
+@media (hover: hover) {
+  :is(.button-primary, .button-secondary, .hero-primary):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 17px -7px #5145cd55;
+  }
+}
+:is(.button-primary, .button-secondary, .hero-primary, .week-actions button):active {
+  transform: scale(.98);
+}
+button:disabled { cursor: not-allowed; }
+:is(.button-primary, .button-secondary):disabled {
+  background: var(--soft) !important;
+  border-color: var(--line) !important;
+  color: var(--muted) !important;
+  opacity: .75;
+  transform: none;
+  box-shadow: none;
+}
+.week-actions button:focus-visible, .week-days button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Only visible sections run. Unobserved content stays readable; numbers and
+   data visualisations wait at their true baseline until their scope enters. */
+[data-entrance][data-motion="visible"] {
+  animation: campus-enter 460ms cubic-bezier(.22, 1, .36, 1) var(--entrance-delay, 0ms) backwards;
+}
+@keyframes campus-enter {
+  from { opacity: .6; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+[data-motion-chart="horizontal"]:not([data-motion="visible"]) .attendance-fill {
+  animation: none;
+  transform: scaleX(0);
+}
+[data-motion-chart="vertical"]:not([data-motion="visible"]) .chart-bar {
+  animation: none;
+  transform: scaleY(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-chart="ring"]:not([data-motion="visible"]) .ring-value {
+    animation: none;
+    stroke-dashoffset: 326.726 !important;
+  }
+}
+[data-motion-chart="ring"][data-motion="visible"] .ring-value {
+  animation: ring-reveal 1.25s cubic-bezier(.333333, 1, .666667, 1) backwards;
+}
+.MuiLinearProgress-root:not([data-motion="visible"]) .MuiLinearProgress-bar {
+  clip-path: inset(0 100% 0 0);
+}
+.MuiLinearProgress-root[data-motion="visible"] .MuiLinearProgress-bar {
+  animation: campus-progress-reveal 1.25s cubic-bezier(.333333, 1, .666667, 1) backwards;
+}
+@keyframes campus-progress-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+.academic-progress-row .attendance-fill { background: linear-gradient(90deg, #6654d4, #a79af5) !important; box-shadow: none !important; }
+[role="img"] > [aria-hidden="true"] { font-variant-numeric: tabular-nums; }
+.animated-number { display: inline-grid; font-variant-numeric: tabular-nums; }
+.animated-number::after { content: attr(data-final); visibility: hidden; grid-area: 1 / 1; }
+.animated-number > span { grid-area: 1 / 1; }
+@media (prefers-reduced-motion: reduce) {
+  [data-entrance], .MuiLinearProgress-bar, .MuiButton-root, .MuiOutlinedInput-root,
+  :is(.button-primary, .button-secondary, .hero-primary, .week-actions button) {
+    animation: none !important;
+    transition: none !important;
+    translate: none !important;
+  }
+  [data-motion-chart] .attendance-fill, [data-motion-chart] .chart-bar {
+    animation: none !important;
+    transform: none !important;
+  }
+  [data-motion-chart] .ring-value { animation: none !important; }
+  .MuiLinearProgress-root .MuiLinearProgress-bar { clip-path: none !important; }
+  .MuiButton-root:hover, .MuiButton-root:active,
+  :is(.button-primary, .button-secondary, .hero-primary, .week-actions button):active { transform: none !important; }
+}

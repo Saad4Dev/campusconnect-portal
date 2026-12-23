@@ -15,7 +15,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Search, MapPin, AlarmClock } from "lucide-react";
+import { Search, MapPin, AlarmClock, Plus } from "lucide-react";
 
 import { Panel } from "../components/Panel";
 import { PageHeader } from "../components/PageHeader";
@@ -135,7 +135,7 @@ export function OpportunitiesPage() {
       <motion.div
         key={item.id}
         layout
-        initial={{ opacity: 0, y: 14 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97 }}
         transition={{ delay: index * 0.06, duration: 0.3 }}
@@ -309,6 +309,7 @@ export function OpportunitiesPage() {
                 variant="contained"
                 sx={{ height: "100%" }}
                 onClick={() => void createOpportunity()}
+                startIcon={<Plus size={17} />}
               >
                 Publish
               </Button>
@@ -472,7 +473,7 @@ export function OpportunitiesPage() {
                   {grouped.internships.length === 0 && (
                     <motion.div
                       key="empty-int"
-                      initial={{ opacity: 0 }}
+                      initial={false}
                       animate={{ opacity: 1 }}
                     >
                       <Box
@@ -509,7 +510,7 @@ export function OpportunitiesPage() {
                   {grouped.placements.length === 0 && (
                     <motion.div
                       key="empty-pl"
-                      initial={{ opacity: 0 }}
+                      initial={false}
                       animate={{ opacity: 1 }}
                     >
                       <Box

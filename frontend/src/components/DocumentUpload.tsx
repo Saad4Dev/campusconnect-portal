@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Upload, ExternalLink, Trash2 } from "lucide-react";
 import { Alert, Button } from "@mui/material";
 import { api } from "../lib/api";
 export function DocumentUpload() {
@@ -18,10 +19,11 @@ export function DocumentUpload() {
       <h2>Private documents</h2>
       <p>PDF, PNG, JPEG or text · Up to 5 MB per file · 50 files per account</p>
       {message && <Alert severity="info">{message}</Alert>}
-      <Button component="label" disabled={busy} variant="outlined">
+      <Button component="label" loading={busy} variant="outlined" startIcon={<Upload size={17} />}>
         {busy ? "Uploading…" : "Upload document"}
         <input
           hidden
+          disabled={busy}
           type="file"
           accept="application/pdf,image/jpeg,image/png,text/plain"
           onChange={async (e) => {
@@ -60,6 +62,7 @@ export function DocumentUpload() {
         <div className="list-card flex flex-wrap gap-2" key={file.id}>
           <span>{file.name.replace(/^[a-f0-9-]{36}-/, "")}</span>
           <Button
+            startIcon={<ExternalLink size={17} />}
             onClick={async () => {
               try {
                 const { data } = await api.post("/files/access", {
@@ -74,6 +77,7 @@ export function DocumentUpload() {
             Open
           </Button>
           <Button
+            startIcon={<Trash2 size={17} />}
             color="error"
             onClick={async () => {
               if (!window.confirm("Permanently delete this document?")) return;

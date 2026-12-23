@@ -662,7 +662,7 @@ export function DepartmentHubPage() {
           {section === "tracker" ? (
             <motion.div
               key="tracker"
-              initial={{ opacity: 0, y: 10 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25 }}
@@ -691,6 +691,7 @@ export function DepartmentHubPage() {
                           <Box
                             key={progressItem.label}
                             className="academic-progress-row"
+                            data-motion-chart="horizontal"
                           >
                             <Stack
                               direction="row"
@@ -712,28 +713,19 @@ export function DepartmentHubPage() {
                                 mt: 1.5,
                                 height: 12,
                                 borderRadius: 999,
-                                bgcolor: "rgba(226,232,240,0.16)",
+                                bgcolor: "var(--accent-soft)",
                                 overflow: "hidden",
-                                boxShadow: "inset 0 1px 2px rgba(0,0,0,0.35)",
                               }}
                             >
-                              <motion.div
-                                initial={{ width: 0 }}
-                                animate={{ width: `${progressItem.value}%` }}
-                                transition={{
-                                  duration: 0.9,
-                                  ease: [0.34, 1.56, 0.64, 1],
-                                }}
+                              <div
+                                className="attendance-fill"
                                 style={{
+                                  width: `${progressItem.value}%`,
                                   position: "absolute",
                                   top: 0,
                                   left: 0,
                                   height: "100%",
                                   borderRadius: 999,
-                                  background:
-                                    "linear-gradient(90deg, #f8fafc 0%, #e2e8f0 48%, #ffffff 62%, #cbd5e1 100%)",
-                                  boxShadow:
-                                    "0 0 14px rgba(248,250,252,0.26), inset 0 1px 0 rgba(255,255,255,0.72)",
                                 }}
                               />
                             </Box>
@@ -752,7 +744,7 @@ export function DepartmentHubPage() {
           {section === "projects" ? (
             <motion.div
               key="projects"
-              initial={{ opacity: 0, y: 10 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25 }}
@@ -939,7 +931,7 @@ export function DepartmentHubPage() {
           {section === "network" ? (
             <motion.div
               key="network"
-              initial={{ opacity: 0, y: 10 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25 }}
@@ -1033,7 +1025,7 @@ export function DepartmentHubPage() {
           {section === "community" ? (
             <motion.div
               key="community"
-              initial={{ opacity: 0, y: 10 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25 }}

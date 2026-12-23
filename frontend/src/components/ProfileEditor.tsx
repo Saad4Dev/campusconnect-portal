@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Pencil, Save } from "lucide-react";
 import {
   Alert,
   Button,
@@ -20,12 +21,12 @@ export function ProfileEditor() {
     [phone, setPhone] = useState(user?.phoneNumber || "");
   return (
     <div>
-      <Button variant="outlined" onClick={() => setOpen(true)}>
+      <Button variant="outlined" startIcon={<Pencil size={17} />} onClick={() => setOpen(true)}>
         Edit profile
       </Button>
       <Dialog
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={() => !busy && setOpen(false)}
         fullWidth
         maxWidth="sm"
       >
@@ -72,8 +73,8 @@ export function ProfileEditor() {
             </Stack>
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="contained" disabled={busy}>
+            <Button onClick={() => setOpen(false)} disabled={busy}>Cancel</Button>
+            <Button type="submit" variant="contained" loading={busy} startIcon={<Save size={17} />}>
               {busy ? "Saving…" : "Save profile"}
             </Button>
           </DialogActions>

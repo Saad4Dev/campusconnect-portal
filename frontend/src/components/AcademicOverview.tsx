@@ -7,6 +7,7 @@ import {
   BriefcaseBusiness,
 } from "lucide-react";
 import { MetricCard } from "./MetricCard";
+import { AnimatedNumber } from "./AnimatedNumber";
 import { api } from "../lib/api";
 import { Alert } from "@mui/material";
 type Summary = {
@@ -76,12 +77,13 @@ export function AcademicOverview() {
               >
                 <div
                   style={{ marginTop: 16 }}
+                  data-motion-chart="horizontal"
                   tabIndex={0}
                   aria-label={`${s.name}: ${s.percentage}% attendance`}
                 >
                   <div className="subject-attendance-label">
                     <span>{s.name}</span>
-                    <strong>{s.percentage}%</strong>
+                    <strong><AnimatedNumber value={s.percentage} suffix="%" delay={index * 0.1} /></strong>
                   </div>
                   <div className="subject-attendance-track">
                     <div

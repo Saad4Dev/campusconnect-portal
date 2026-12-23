@@ -1,4 +1,5 @@
 import { ProfileIdentity } from "../components/ProfileIdentity";
+import { Plus, Save, Send, Trash2 } from "lucide-react";
 import { CampusHero } from "../components/CampusHero";
 import { CourseCover } from "../components/CourseCover";
 import { usePagedRecords, useDebouncedSearch } from "../lib/pagination";
@@ -206,6 +207,7 @@ export default function LivePortal() {
             {canPublish && (
               <Button
                 variant="contained"
+                startIcon={<Plus size={17} />}
                 onClick={() =>
                   setEditing({ title: "", content: "", details: {} })
                 }
@@ -424,6 +426,9 @@ export default function LivePortal() {
           </Button>
           <Button
             disabled={busy || !editing?.title?.trim()}
+            loading={busy}
+            variant="contained"
+            startIcon={editing?.id ? <Save size={17} /> : <Plus size={17} />}
             onClick={() =>
               void mutate(() =>
                 editing?.id
@@ -446,6 +451,8 @@ export default function LivePortal() {
           <Button
             color="error"
             disabled={busy}
+            loading={busy}
+            startIcon={<Trash2 size={17} />}
             onClick={() =>
               void mutate(() => api.delete("/" + module + "/" + deleting))
             }
@@ -543,6 +550,8 @@ function StudyWorkspace() {
       />
       <Button
         variant="contained"
+        loading={busy}
+        startIcon={<Send size={17} />}
         disabled={busy || !prompt.trim()}
         onClick={async () => {
           setBusy(true);

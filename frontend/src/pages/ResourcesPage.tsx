@@ -22,6 +22,7 @@ import {
   Link2,
   BookOpen,
   FileDown,
+  Upload,
 } from "lucide-react";
 
 import { Panel } from "../components/Panel";
@@ -212,6 +213,7 @@ export function ResourcesPage() {
                 sx={{ height: "100%" }}
                 variant="contained"
                 onClick={() => void createResource()}
+                startIcon={<Upload size={17} />}
               >
                 Publish
               </Button>
@@ -339,7 +341,7 @@ export function ResourcesPage() {
                     <motion.div
                       key={resource.id}
                       layout
-                      initial={{ opacity: 0, y: 12 }}
+                      initial={false}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.97 }}
                       transition={{ delay: i * 0.05, duration: 0.28 }}
@@ -429,7 +431,7 @@ export function ResourcesPage() {
                 {filtered.length === 0 && (
                   <motion.div
                     key="empty"
-                    initial={{ opacity: 0 }}
+                    initial={false}
                     animate={{ opacity: 1 }}
                   >
                     <Box
