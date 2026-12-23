@@ -14,7 +14,7 @@ export default function AccountPage() {
   const token = params.get("access_token");
   const recovery =
     new URLSearchParams(location.search).has("recovery") ||
-    params.get("type") === "recovery";
+    ["recovery", "invite"].includes(params.get("type") || "");
   useEffect(() => {
     const params = new URLSearchParams(location.hash.slice(1));
     if (token) {
