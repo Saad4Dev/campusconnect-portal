@@ -764,15 +764,41 @@ h3 {
 }
 .week-days small {
   font-size: 8px;
-  position: absolute;
-  bottom: -16px;
-  color: var(--accent);
+  line-height: 1.2;
+  min-height: 10px;
+  color: inherit;
   font-weight: 700;
+}
+.week-range {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.account-study {
+  display: grid;
+  gap: 18px;
+}
+.account-study > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.account-study [role="log"] {
+  display: grid;
+  gap: 12px;
+}
+.account-study > .MuiButton-root {
+  justify-self: end;
+}
+.account-study-hint {
+  padding: 18px;
+  background: var(--soft);
+  border-radius: 12px;
 }
 .week-note {
   font-size: 10px;
   color: var(--muted);
-  margin: 28px 0 0;
+  margin: 18px 0 0;
 }
 .timetable-summary {
   padding: 17px 22px;
@@ -1199,6 +1225,7 @@ h3 {
   ) {
   background: var(--accent-soft);
   color: var(--accent) !important;
+  border-color: var(--line);
 }
 .workspace-content .MuiLinearProgress-root {
   background: var(--accent-soft);

@@ -2678,7 +2678,7 @@ select:focus-visible {
     .breadcrumbs strong,
     .workspace-brand small
   ) {
-  color: #476453;
+  color: var(--muted);
 }
 :root[data-theme="light"] .campus-selector {
   border-color: #b0c5b7;
@@ -2690,7 +2690,7 @@ select:focus-visible {
 :root[data-theme="light"] .demo-strip {
   background: #daebdf;
   color: #2c5e41;
-  border-color: #b2cdbb;
+  border-color: var(--line);
 }
 :root[data-theme="light"] .demo-strip select {
   background: #f5faf6;
@@ -2756,15 +2756,15 @@ select:focus-visible {
   color: #c0d9c7;
 }
 :root[data-theme="light"] :is(.icon-button, .global-search, .profile-trigger) {
-  color: #3b6049;
+  color: var(--muted);
 }
 :root[data-theme="light"] .search-results {
-  background: #fff;
-  border-color: #cbd8d0;
-  color: #245236;
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
 }
 :root[data-theme="light"] .MuiDrawer-paper {
-  background: #e6eee8 !important;
+  background: var(--surface) !important;
 }
 :root[data-theme="light"] .chat-workspace {
   background: #f3f8f4;
@@ -2780,12 +2780,12 @@ select:focus-visible {
   background: #d3e8da !important;
 }
 :root[data-theme="light"] .workspace-content button[role="tab"] {
-  color: #456d54;
+  color: var(--muted);
 }
 :root[data-theme="light"]
   .workspace-content
   button[role="tab"][aria-selected="true"] {
-  color: #134e32;
+  color: var(--accent);
 }
 :root[data-theme="light"] .portal-badge,
 :root[data-theme="light"] .portal-accent-badge {
@@ -2844,7 +2844,7 @@ select:focus-visible {
   background: #f6faf7;
 }
 :root[data-theme="light"] .icon-button:hover {
-  background: #cfe4d6;
+  background: var(--accent-soft);
 }
 :root[data-theme="light"] .chart-bars {
   background-image: repeating-linear-gradient(

@@ -86,14 +86,14 @@ export function ProfilePage() {
                   sx={{
                     width: 72,
                     height: 72,
-                    bgcolor: "#63d6b4",
-                    color: "#12372a",
+                    bgcolor: "var(--accent-soft)",
+                    color: "var(--accent)",
                     fontWeight: 800,
                   }}
                 >
                   {user?.fullName?.charAt(0) ?? "G"}
                 </Avatar>
-                <Box>
+                <Box sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
                   <Typography variant="h5" sx={{ fontWeight: 800 }}>
                     {user?.fullName}
                   </Typography>

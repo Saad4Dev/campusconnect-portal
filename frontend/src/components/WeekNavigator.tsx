@@ -25,6 +25,8 @@ export function WeekNavigator({
     date.setDate(start.getDate() + i);
     return { day, date };
   });
+  const end = dates[6].date;
+  const weekLabel = `${start.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} – ${end.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`;
   return (
     <section className="week-planner" aria-label="Weekly class calendar">
       <div className="week-planner-heading">
@@ -36,6 +38,7 @@ export function WeekNavigator({
               year: "numeric",
             })}
           </h2>
+          <p className="week-range" aria-live="polite">{weekLabel}</p>
         </div>
         <div className="week-actions">
           <button
@@ -69,22 +72,21 @@ export function WeekNavigator({
       <div className="week-days">
         {dates.map(({ day, date }) => {
           const isToday = date.toDateString() === today.toDateString();
-          const active =
-            selected === day ||
-            (selected === "TODAY" &&
-              day === weekdays[(today.getDay() + 6) % 7]);
+          const active = selected === day || (selected === "TODAY" && isToday);
           return (
             <button
               key={day}
               aria-label={`${date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })} classes`}
               aria-pressed={active}
+              aria-current={isToday ? "date" : undefined}
               className={`${active ? "selected" : ""} ${isToday ? "today" : ""}`}
               onClick={() => onSelect(day)}
             >
               <span>{day.slice(0, 3)}</span>
               <strong>{String(date.getDate()).padStart(2, "0")}</strong>
-              <i aria-hidden="true" />
-              {isToday && <small>Today</small>}
+              <small className="week-day-caption" aria-hidden={!isToday}>
+                {isToday ? "Today" : "\u00a0"}
+              </small>
             </button>
           );
         })}

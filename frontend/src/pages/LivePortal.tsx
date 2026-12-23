@@ -518,9 +518,14 @@ function StudyWorkspace() {
       .catch(() => setError("Unable to load conversation history."));
   }, []);
   return (
-    <section className="panel-card" style={{ padding: 24 }}>
+    <section className="panel-card account-study" style={{ padding: 24 }}>
       <p>Campus guidance · Automated assistance based on your records</p>
       {error && <Alert severity="info">{error}</Alert>}
+      {!history.length && (
+        <p className="account-study-hint">
+          Ask about your attendance, upcoming classes or study plan.
+        </p>
+      )}
       <div role="log" aria-live="polite" aria-label="Study conversations">
         {[...history].reverse().map((row) => (
           <article className="list-card" key={row.id}>
@@ -537,9 +542,11 @@ function StudyWorkspace() {
         onChange={(e) => setPrompt(e.target.value)}
       />
       <Button
+        variant="contained"
         disabled={busy || !prompt.trim()}
         onClick={async () => {
           setBusy(true);
+          setError("");
           try {
             await api.post("/ai/ask", { prompt });
             setHistory((await api.get("/conversations")).data);

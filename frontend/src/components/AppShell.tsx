@@ -118,9 +118,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     document.title = `${navigation.find((n) => n.path === location.pathname)?.label || "Campus"} · CampusConnect`;
   }, [location.pathname]);
 
-  const results = query.trim()
+  const normalizedQuery = query.trim().toLowerCase();
+  const results = normalizedQuery
     ? navigation.filter((n) =>
-        n.label.toLowerCase().includes(query.toLowerCase()),
+        `${n.label} ${n.path.slice(1)}`.toLowerCase().includes(normalizedQuery),
       )
     : [];
   const sidebar = (
@@ -273,6 +274,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onKeyDown={(e) => {
                   if (e.key === "Escape") setQuery("");
                   if (e.key === "Enter" && results[0]) {
+                    e.preventDefault();
                     navigate(results[0].path);
                     setQuery("");
                   }
@@ -384,6 +386,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               placeholder="Search pages…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && results[0]) {
+                  e.preventDefault();
+                  navigate(results[0].path);
+                  setSearchOpen(false);
+                  setQuery("");
+                }
+              }}
             />
             <nav aria-label="Search results" className="mobile-search-results">
               {(query ? results : navigation).map((r) => (

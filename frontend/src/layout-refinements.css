@@ -664,7 +664,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-:root[data-theme=light] .workspace-content .MuiChip-root:not(.MuiChip-colorSecondary):not(.MuiChip-colorPrimary){color:#31573f!important}
 @keyframes campus-fill-horizontal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes campus-fill-vertical { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .attendance-fill { transform-origin: left center; animation: campus-fill-horizontal 1.25s cubic-bezier(.333333,1,.666667,1) both; }
