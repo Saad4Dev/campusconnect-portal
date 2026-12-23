@@ -1,3 +1,8 @@
+import {
+  listOptions,
+  listRecords,
+  reportArguments,
+} from "../server/pagination.js";
 import type { VercelRequest, VercelResponse } from "../server/http.js";
 import { z } from "zod";
 import {
@@ -55,22 +60,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           password: input.password,
           options: {
             data: { full_name: input.fullName },
-            emailRedirectTo: (process.env.CAMPUS_APP_URL || 'https://campusconnect-portal-mu.vercel.app') + "/auth/callback",
+            emailRedirectTo:
+              (process.env.CAMPUS_APP_URL ||
+                "https://campusconnect-portal-mu.vercel.app") +
+              "/auth/callback",
           },
         }),
       );
-      return res
-        .status(202)
-        .json({
-          verificationRequired: true,
-          message: "Check your email to confirm your account.",
-        });
+      return res.status(202).json({
+        verificationRequired: true,
+        message: "Check your email to confirm your account.",
+      });
     }
     if (path === "auth/recover" && method === "POST") {
       const { email } = z.object({ email: z.email() }).parse(body);
       checked(
         await client().auth.resetPasswordForEmail(email, {
-          redirectTo: (process.env.CAMPUS_APP_URL || 'https://campusconnect-portal-mu.vercel.app') + "/auth/callback?recovery=1",
+          redirectTo:
+            (process.env.CAMPUS_APP_URL ||
+              "https://campusconnect-portal-mu.vercel.app") +
+            "/auth/callback?recovery=1",
         }),
       );
       return res.json({
@@ -92,9 +101,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     const c = await authenticate(req),
       { db, user, profile } = c;
-    if (path === 'auth/logout' && method === 'POST') {
-      const response = await fetch(process.env.SUPABASE_URL + '/auth/v1/logout?scope=local', {method:'POST',headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY!,Authorization:req.headers.authorization!}});
-      if(!response.ok && response.status!==401)throw new HttpError(502,'Unable to close the remote session.');
+    if (path === "auth/logout" && method === "POST") {
+      const response = await fetch(
+        process.env.SUPABASE_URL + "/auth/v1/logout?scope=local",
+        {
+          method: "POST",
+          headers: {
+            apikey: process.env.SUPABASE_PUBLISHABLE_KEY!,
+            Authorization: req.headers.authorization!,
+          },
+        },
+      );
+      if (!response.ok && response.status !== 401)
+        throw new HttpError(502, "Unable to close the remote session.");
       return res.status(204).end();
     }
     if (path === "auth/me") {
@@ -133,10 +152,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { password } = z
         .object({ password: z.string().min(12).max(128) })
         .parse(body);
-      const response = await fetch(process.env.SUPABASE_URL + '/auth/v1/user', {
-        method:'PUT', headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY!, Authorization:req.headers.authorization!, 'Content-Type':'application/json'},body:JSON.stringify({password})
+      const response = await fetch(process.env.SUPABASE_URL + "/auth/v1/user", {
+        method: "PUT",
+        headers: {
+          apikey: process.env.SUPABASE_PUBLISHABLE_KEY!,
+          Authorization: req.headers.authorization!,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ password }),
       });
-      if(!response.ok)throw new HttpError(400,'Unable to update password. Open a fresh recovery link and use a unique password with at least 12 characters.');
+      if (!response.ok)
+        throw new HttpError(
+          400,
+          "Unable to update password. Open a fresh recovery link and use a unique password with at least 12 characters.",
+        );
       return res.json({ message: "Password updated." });
     }
     if (path === "admin/roles" && method === "POST") {
@@ -154,61 +183,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       );
       return res.json({ message: "Role updated." });
     }
-    if (path === "dashboard") {
-      const records = checked(
-        await db
-          .from("attendance")
-          .select("status,subject_id,subjects(name)")
-          .limit(5000),
+    if (path === "dashboard")
+      return res.json(checked(await db.rpc("campus_dashboard")));
+    if (path === "attendance/report")
+      return res.json(
+        checked(
+          await db.rpc("attendance_report", reportArguments(listOptions(req))),
+        ),
       );
-      const publications = checked(
-        await db
-          .from("publications")
-          .select("id,title,kind,created_at")
-          .order("created_at", { ascending: false })
-          .limit(200),
+    if (path === "notifications")
+      return res.json(
+        checked(
+          await db.rpc("campus_notifications", {
+            mark_read: req.query.read === "1",
+          }),
+        ),
       );
-      const subjects = checked(await db.from("subjects").select("id,name"));
-      const today = new Date()
-        .toLocaleDateString("en-US", { weekday: "long" })
-        .toUpperCase();
-      const schedule = checked(
-        await db
-          .from("timetable")
-          .select("*,subjects(name)")
-          .eq("day_of_week", today)
-          .order("start_time"),
-      );
-      return res.json({
-        attendance: records.length
-          ? Math.round(
-              (records.filter((r) => r.status !== "ABSENT").length /
-                records.length) *
-                100,
-            )
-          : 0,
-        classes: records.length,
-        subjects: subjects.length,
-        resources: publications.filter((p) => p.kind === "resource").length,
-        opportunities: publications.filter((p) => p.kind === "opportunity")
-          .length,
-        recent: publications.slice(0, 4),
-        schedule,
-        analytics: subjects.map((s) => {
-          const matching = records.filter((r) => r.subject_id === s.id);
-          return {
-            name: s.name,
-            percentage: matching.length
-              ? Math.round(
-                  (matching.filter((r) => r.status !== "ABSENT").length /
-                    matching.length) *
-                    100,
-                )
-              : 0,
-          };
-        }),
-      });
-    }
     if (path === "tasks") {
       if (method === "GET")
         return res.json(
@@ -271,12 +261,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           ),
         );
       }
+      const options = listOptions(req);
+      const result = await db
+        .from("membership_requests")
+        .select("*,profiles(full_name),departments(name)", { count: "exact" })
+        .order("id")
+        .range(
+          (options.page - 1) * options.pageSize,
+          options.page * options.pageSize - 1,
+        );
+      const items = checked(result);
       return res.json(
-        checked(
-          await db
-            .from("membership_requests")
-            .select("*,profiles(full_name),departments(name)"),
-        ),
+        req.query.page
+          ? {
+              items,
+              total: result.count || 0,
+              page: options.page,
+              pageSize: options.pageSize,
+            }
+          : items,
       );
     }
     if (path === "admin/approve-membership" && method === "POST") {
@@ -326,13 +329,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { prompt } = z
         .object({ prompt: z.string().trim().min(1).max(4000) })
         .parse(body);
-      const attendance = checked(await db.from("attendance").select("status"));
-      const present = attendance.filter((r) => r.status !== "ABSENT").length;
+      const attendance = checked(await db.rpc("attendance_report")) as {
+        total: number;
+        present: number;
+        percentage: number;
+      };
       const question = prompt.toLowerCase(),
         name = profile.full_name.split(" ")[0];
       const answer = question.includes("attendance")
-        ? attendance.length
-          ? `${name}, recorded attendance is ${Math.round((present / attendance.length) * 100)}% across ${attendance.length} class records. Review Attendance for details.`
+        ? attendance.total
+          ? `${name}, recorded attendance is ${attendance.percentage}% across ${attendance.total} class records. Review Attendance for details.`
           : `${name}, no attendance has been recorded yet. Your subject details will appear once your campus records classes.`
         : question.includes("intern") || question.includes("career")
           ? `${name}, prepare a concise resume, choose one project to showcase and practise explaining your contribution. Explore Career opportunities for openings published by your campus.`
@@ -358,17 +364,57 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (profile.role !== "ADMIN")
         throw new HttpError(403, "Administrator access required.");
       if (method === "GET") {
-        const result: Record<string, unknown> = {};
-        for (const name of [
-          "departments",
-          "courses",
-          "subjects",
-          "enrolments",
-          "timetable",
-          "profiles",
-        ])
-          result[name] = checked(await db.from(name).select("*").limit(500));
-        return res.json(result);
+        const table = z
+          .enum([
+            "departments",
+            "courses",
+            "subjects",
+            "enrolments",
+            "timetable",
+            "profiles",
+          ])
+          .parse(req.query.table || "departments");
+        const options = listOptions(req);
+        let query = db
+          .from(table)
+          .select(
+            table === "profiles" ? "id,full_name,role,department_id" : "*",
+            { count: "exact" },
+          );
+        if (options.q) {
+          if (table === "enrolments") {
+            if (!/^\d+$/.test(options.q))
+              return res.json({
+                items: [],
+                total: 0,
+                page: options.page,
+                pageSize: options.pageSize,
+              });
+            query = query.eq("student_id", options.q);
+          } else
+            query = query.ilike(
+              table === "profiles"
+                ? "full_name"
+                : table === "timetable"
+                  ? "room"
+                  : "name",
+              "%" + options.q.replace(/[\\%_]/g, "\\$&") + "%",
+            );
+        }
+        const result = await (
+          table === "enrolments"
+            ? query.order("student_id").order("subject_id")
+            : query.order("id")
+        ).range(
+          (options.page - 1) * options.pageSize,
+          options.page * options.pageSize - 1,
+        );
+        return res.json({
+          items: checked(result),
+          total: result.count || 0,
+          page: options.page,
+          pageSize: options.pageSize,
+        });
       }
       if (method === "DELETE") {
         const input = z
@@ -487,16 +533,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.json(checked(await db.from("departments").select("*")));
     if (path === "subjects") {
       let query = db.from("subjects").select("*");
-      if(profile.role==='FACULTY')query=query.eq('faculty_id',profile.id);
+      if (profile.role === "FACULTY")
+        query = query.eq("faculty_id", profile.id);
       return res.json(checked(await query));
     }
     if (path === "students") {
-      let query = db.from("profiles").select("id,full_name,year_of_study,division").eq("role", "STUDENT");
-      if(req.query.subjectId){
-        const subjectId=z.coerce.number().int().positive().parse(req.query.subjectId);
-        const enrolments=checked(await db.from('enrolments').select('student_id').eq('subject_id',subjectId));
-        if(!enrolments.length)return res.json([]);
-        query=query.in('id',enrolments.map(e=>e.student_id));
+      let query = db
+        .from("profiles")
+        .select("id,full_name,year_of_study,division")
+        .eq("role", "STUDENT");
+      if (req.query.subjectId) {
+        const subjectId = z.coerce
+          .number()
+          .int()
+          .positive()
+          .parse(req.query.subjectId);
+        const enrolments = checked(
+          await db
+            .from("enrolments")
+            .select("student_id")
+            .eq("subject_id", subjectId),
+        );
+        if (!enrolments.length) return res.json([]);
+        query = query.in(
+          "id",
+          enrolments.map((e) => e.student_id),
+        );
       }
       return res.json(checked(await query));
     }
@@ -579,16 +641,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       );
     }
     if (path === "attendance") {
-      if (method === "GET")
-        return res.json(
-          checked(
-            await db
-              .from("attendance")
-              .select("*,subjects(name)")
-              .order("attendance_date", { ascending: false })
-              .limit(1000),
-          ),
+      if (method === "GET") {
+        const result = await listRecords(
+          db,
+          "attendance_reporting",
+          listOptions(req),
         );
+        return res.json(
+          req.query.page || req.query.export ? result : result.items,
+        );
+      }
       if (method === "POST") {
         const input = z
           .object({
@@ -687,17 +749,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const [resource, id] = path.split("/"),
       kind = kinds[resource];
     if (kind) {
-      if (method === "GET")
-        return res.json(
-          checked(
-            await db
-              .from("publications")
-              .select("*")
-              .eq("kind", kind)
-              .order("created_at", { ascending: false })
-              .limit(200),
-          ),
+      if (method === "GET") {
+        const result = await listRecords(
+          db,
+          "publications",
+          listOptions(req),
+          kind,
         );
+        return res.json(
+          req.query.page || req.query.export ? result : result.items,
+        );
+      }
       if (method === "POST" || method === "PUT") {
         const input = z
           .object({
@@ -710,14 +772,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           .parse(body);
         const query =
           method === "POST"
-            ? db
-                .from("publications")
-                .insert({
-                  ...input,
-                  kind,
-                  author_id: profile.id,
-                  department_id: profile.department_id,
-                })
+            ? db.from("publications").insert({
+                ...input,
+                kind,
+                author_id: profile.id,
+                department_id: profile.department_id,
+              })
             : db
                 .from("publications")
                 .update(input)
@@ -739,23 +799,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     throw new HttpError(404, "This endpoint is not available.");
   } catch (error) {
     if (error instanceof z.ZodError)
-      return res
-        .status(422)
-        .json({
-          message: "Check the supplied fields.",
-          issues: error.issues.map((i) => ({
-            path: i.path,
-            message: i.message,
-          })),
-        });
-    const status = error instanceof HttpError ? error.status : 500;
-    return res
-      .status(status)
-      .json({
-        message:
-          error instanceof HttpError
-            ? error.message
-            : "Unable to complete this request.",
+      return res.status(422).json({
+        message: "Check the supplied fields.",
+        issues: error.issues.map((i) => ({
+          path: i.path,
+          message: i.message,
+        })),
       });
+    const status = error instanceof HttpError ? error.status : 500;
+    if (status === 429) res.setHeader("Retry-After", "60");
+    return res.status(status).json({
+      message:
+        error instanceof HttpError
+          ? error.message
+          : "Unable to complete this request.",
+    });
   }
 }

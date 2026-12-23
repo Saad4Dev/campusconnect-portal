@@ -6,24 +6,9 @@ const db = createClient(
   keys.find((k) => k.name === "service_role").api_key,
   { auth: { persistSession: false } },
 );
-const { data, error } = await db.auth.admin.listUsers({ perPage: 1000 });
-if (error) throw error;
-const users = data.users.filter(
-  (u) =>
-    u.email?.startsWith("campus-") &&
-    u.email.endsWith("@example.com") &&
-    String(u.user_metadata.full_name).startsWith("Campus "),
-);
-const ids =
-  (
-    await db
-      .from("profiles")
-      .select("id")
-      .in(
-        "auth_id",
-        users.map((u) => u.id),
-      )
-  ).data?.map((p) => p.id) || [];
+const fixture = JSON.parse(readFileSync(".env.qa.local", "utf8"));
+const users = fixture.accounts.map((a) => ({ id: a.id }));
+const ids = fixture.accounts.map((a) => a.profileId);
 if (ids.length) {
   const { data: subjects } = await db
     .from("subjects")
@@ -50,8 +35,11 @@ if (ids.length) {
   const departments = await db
     .from("departments")
     .select("id")
-    .like("name", "QA %");
-  const deptIds = departments.data?.map((d) => d.id) || [];
+    .like("name", `QA reporting department ${fixture.departmentId} %`);
+  const deptIds = [
+    fixture.departmentId,
+    ...(departments.data?.map((d) => d.id) || []),
+  ];
   if (deptIds.length) {
     await db.from("courses").delete().in("department_id", deptIds);
     await db.from("departments").delete().in("id", deptIds);

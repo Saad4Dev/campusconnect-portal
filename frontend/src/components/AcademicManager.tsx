@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { usePagedRecords, useDebouncedSearch } from "../lib/pagination";
+import { RecordPagination } from "./RecordPagination";
+import { useState } from "react";
 import { Alert, Button, MenuItem, Stack, TextField } from "@mui/material";
 import { api } from "../lib/api";
 const configs: Record<string, string[]> = {
@@ -19,27 +21,23 @@ export function AcademicManager() {
   const [table, setTable] = useState("departments"),
     [values, setValues] = useState<Record<string, string>>({}),
     [message, setMessage] = useState(""),
-    [records, setRecords] = useState<
-      Record<string, Array<Record<string, string | number | null>>>
-    >({}),
-    [editing, setEditing] = useState<number | null>(null),
-    [requests, setRequests] = useState<
-      Array<{
-        id: number;
-        profiles: { full_name: string };
-        departments: { name: string };
-      }>
-    >([]);
-  useEffect(() => {
-    api
-      .get("/admin/academic")
-      .then((r) => setRecords(r.data))
-      .catch(() => setMessage("Unable to load academic records."));
-    api
-      .get("/memberships")
-      .then((r) => setRequests(r.data))
-      .catch(() => setMessage("Unable to load department requests."));
-  }, []);
+    [editing, setEditing] = useState<number | null>(null);
+  const memberships = usePagedRecords<{
+    id: number;
+    profiles: { full_name: string };
+    departments: { name: string };
+  }>("/memberships");
+  const requests = memberships.items;
+  const [search, setSearch] = useState(""),
+    [profileSearch, setProfileSearch] = useState("");
+  const list = usePagedRecords<Record<string, string | number | null>>(
+    "/admin/academic",
+    { table, q: useDebouncedSearch(search) },
+  );
+  const profiles = usePagedRecords<Record<string, string | number | null>>(
+    "/admin/academic",
+    { table: "profiles", q: useDebouncedSearch(profileSearch) },
+  );
   return (
     <section className="panel-card" style={{ padding: 24 }}>
       <Stack spacing={2}>
@@ -55,6 +53,8 @@ export function AcademicManager() {
           value={table}
           onChange={(e) => {
             setTable(e.target.value);
+            list.reset();
+            setSearch("");
             setValues({});
             setEditing(null);
           }}
@@ -99,7 +99,8 @@ export function AcademicManager() {
               const { data } = await (editing
                 ? api.put("/admin/academic", { table, record, id: editing })
                 : api.post("/admin/academic", { table, record }));
-              setRecords((await api.get("/admin/academic")).data);
+              list.reload();
+              profiles.reload();
               setEditing(null);
               setMessage(`Record created: ${JSON.stringify(data)}`);
               setValues({});
@@ -113,7 +114,20 @@ export function AcademicManager() {
           {editing ? "Save academic record" : "Create academic record"}
         </Button>
         <h3>Existing {table}</h3>
-        {(records[table] || []).map((row, index) => (
+        <TextField
+          label="Search academic records"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            list.reset();
+          }}
+          helperText={
+            table === "enrolments" ? "Search by student ID" : undefined
+          }
+        />
+        {list.error && <Alert severity="error">{list.error}</Alert>}
+        <RecordPagination {...list} />
+        {list.items.map((row, index) => (
           <div className="list-card" key={String(row.id || index)}>
             <p>
               {Object.entries(row)
@@ -155,7 +169,8 @@ export function AcademicManager() {
                       subject_id: row.subject_id,
                     },
                   });
-                  setRecords((await api.get("/admin/academic")).data);
+                  list.reload();
+                  profiles.reload();
                   setMessage("Record deleted.");
                 } catch {
                   setMessage(
@@ -170,13 +185,27 @@ export function AcademicManager() {
         ))}
         <details>
           <summary>Profile reference</summary>
-          {(records.profiles || []).map((p) => (
+          <TextField
+            label="Search profiles"
+            value={profileSearch}
+            onChange={(e) => {
+              setProfileSearch(e.target.value);
+              profiles.reset();
+            }}
+          />
+          {profiles.error && <Alert severity="error">{profiles.error}</Alert>}
+          <RecordPagination {...profiles} />
+          {profiles.items.map((p) => (
             <p key={p.id}>
               {p.id} · {p.full_name} · {p.role}
             </p>
           ))}
         </details>
         <h3>Department access requests</h3>
+        {memberships.error && (
+          <Alert severity="error">{memberships.error}</Alert>
+        )}
+        <RecordPagination {...memberships} />
         {requests.map((r) => (
           <div key={r.id}>
             <span>
@@ -188,7 +217,7 @@ export function AcademicManager() {
                   await api.post("/admin/approve-membership", {
                     requestId: r.id,
                   });
-                  setRequests(requests.filter((x) => x.id !== r.id));
+                  memberships.reload();
                 } catch {
                   setMessage("Unable to approve request.");
                 }

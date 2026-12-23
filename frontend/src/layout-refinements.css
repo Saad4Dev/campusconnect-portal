@@ -701,3 +701,7 @@
   .module-metrics { gap: 12px; }
   .module-metrics .module-metric { padding: 18px; }
 }
+.record-pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding:16px 0; color:var(--muted); }
+.record-pagination .MuiTextField-root { min-width:130px; }
+.report-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:12px; align-items:start; }
+.report-filters > *, .report-filters .MuiTextField-root { min-width:0; width:100%; }

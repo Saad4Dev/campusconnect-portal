@@ -57,13 +57,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     location = useLocation();
   useLayoutEffect(() => {
     // Reset the document and any scrollable content ancestors on route changes.
-    const main = document.getElementById('main-content');
+    const main = document.getElementById("main-content");
     for (let node: HTMLElement | null = main; node; node = node.parentElement) {
       if (node.scrollTop) node.scrollTop = 0;
     }
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [location.pathname]);
   const navigate = useNavigate();
   const isMobile = useMediaQuery("(max-width:900px)");
@@ -71,6 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [roleError, setRoleError] = useState("");
+  const [realUnread, setRealUnread] = useState(0);
   const [noticeIds, setNoticeIds] = useState<number[]>([]);
   const [seenNotices, setSeenNotices] = usePersistentState<number[]>(
     `campusconnect_seen_notices_${user?.id}`,
@@ -78,6 +79,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
   useEffect(() => {
     let active = true;
+    if (token && !token.startsWith("demo:")) {
+      api
+        .get("/notifications", {
+          params: { read: location.pathname === "/notices" ? "1" : undefined },
+        })
+        .then((r) => {
+          if (active) setRealUnread(r.data.unread);
+        })
+        .catch(() => {});
+      return () => {
+        active = false;
+      };
+    }
     api
       .get<Notice[]>("/notices")
       .then(({ data }) => {
@@ -85,9 +99,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           setNoticeIds(data.map((n) => n.id));
           if (location.pathname === "/notices") {
             setSeenNotices(data.map((n) => n.id));
-            if (token && !token.startsWith('demo:')) void Promise.all(data.map(n => api.post('/interactions', {publicationId:n.id,kind:'notification_read'}))).catch(() => {});
-          } else if (token && !token.startsWith('demo:')) {
-            void api.get<Array<{kind:string,publication_id:number}>>('/interactions').then(r => { if(active) setSeenNotices(r.data.filter(v=>v.kind==='notification_read').map(v=>v.publication_id)); }).catch(() => {});
           }
         }
       })
@@ -96,9 +107,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [location.pathname, user?.id, token, setSeenNotices]);
-  const unreadCount = noticeIds.filter(
-    (id) => !seenNotices.includes(id),
-  ).length;
+  const unreadCount =
+    token && !token.startsWith("demo:")
+      ? realUnread
+      : noticeIds.filter((id) => !seenNotices.includes(id)).length;
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState("");
   const { mode: theme, setMode: setTheme } = useAppearance();
@@ -137,10 +149,20 @@ export function AppShell({ children }: { children: ReactNode }) {
         <X size={20} />
       </button>
       <div className="campus-selector">
-        <span className="campus-initial">{token?.startsWith("demo:") ? "N" : "C"}</span>
+        <span className="campus-initial">
+          {token?.startsWith("demo:") ? "N" : "C"}
+        </span>
         <div>
-          <strong>{token?.startsWith("demo:") ? "Northbridge University" : "CampusConnect Portal"}</strong>
-          <small>{token?.startsWith("demo:") ? "Sample campus" : user?.department || "Academic workspace"}</small>
+          <strong>
+            {token?.startsWith("demo:")
+              ? "Northbridge University"
+              : "CampusConnect Portal"}
+          </strong>
+          <small>
+            {token?.startsWith("demo:")
+              ? "Sample campus"
+              : user?.department || "Academic workspace"}
+          </small>
         </div>
         <span className="online-dot" />
       </div>
@@ -385,7 +407,33 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Dialog>
         {DEMO_MODE && token?.startsWith("demo:") && (
           <div className="demo-strip">
-            <button className="button-ghost" onClick={() => { if (!window.confirm('Reset all guest preview records and activity on this device?')) return; for (const key of Object.keys(localStorage)) { if (key.startsWith('campusconnect_') && !['campusconnect_token','campusconnect_user','campusconnect_refresh','campusconnect_theme'].includes(key)) localStorage.removeItem(key); } logout(); window.location.assign('/login'); }}>Reset preview</button>
+            <button
+              className="button-ghost"
+              onClick={() => {
+                if (
+                  !window.confirm(
+                    "Reset all guest preview records and activity on this device?",
+                  )
+                )
+                  return;
+                for (const key of Object.keys(localStorage)) {
+                  if (
+                    key.startsWith("campusconnect_") &&
+                    ![
+                      "campusconnect_token",
+                      "campusconnect_user",
+                      "campusconnect_refresh",
+                      "campusconnect_theme",
+                    ].includes(key)
+                  )
+                    localStorage.removeItem(key);
+                }
+                logout();
+                window.location.assign("/login");
+              }}
+            >
+              Reset preview
+            </button>
             <label>
               Explore as{" "}
               <select

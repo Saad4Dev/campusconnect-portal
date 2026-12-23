@@ -1,3 +1,6 @@
+import { usePagedRecords, useDebouncedSearch } from "../lib/pagination";
+import { RecordPagination } from "../components/RecordPagination";
+import { ExportRecords } from "../components/ExportRecords";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
@@ -65,7 +68,6 @@ export default function LivePortal() {
   const { user, logout } = useAuth(),
     path = useLocation().pathname.slice(1);
   const [module, setModule] = useState(path === "hub" ? "events" : path),
-    [rows, setRows] = useState<RecordRow[]>([]),
     [tasks, setTasks] = useState<
       Array<{ id: number; title: string; done: boolean }>
     >([]),
@@ -75,6 +77,12 @@ export default function LivePortal() {
     [editing, setEditing] = useState<Partial<RecordRow> | null>(null),
     [deleting, setDeleting] = useState<number | null>(null),
     [busy, setBusy] = useState(false);
+  const search = useDebouncedSearch(query);
+  const list = usePagedRecords<RecordRow>(
+    modules[module] ? "/" + module : null,
+    { q: search },
+  );
+  const rows = list.items;
   const title =
     modules[module]?.title ||
     {
@@ -88,7 +96,6 @@ export default function LivePortal() {
   const refresh = useCallback(async () => {
     await Promise.resolve();
     try {
-      if (modules[module]) setRows((await api.get("/" + module)).data);
       if (path === "dashboard") setTasks((await api.get("/tasks")).data);
       setMessage("");
     } catch {
@@ -96,7 +103,7 @@ export default function LivePortal() {
     } finally {
       setLoading(false);
     }
-  }, [module, path]);
+  }, [path]);
   useEffect(() => {
     void Promise.resolve().then(refresh);
   }, [refresh]);
@@ -105,6 +112,8 @@ export default function LivePortal() {
     try {
       await action();
       await refresh();
+      if (editing && !editing.id) list.setPage(1);
+      list.reload();
       setMessage("Changes saved.");
       setEditing(null);
       setDeleting(null);
@@ -114,7 +123,10 @@ export default function LivePortal() {
       setBusy(false);
     }
   };
-  const canPublish = user?.department !== "Not assigned" && (["FACULTY", "HOD", "ADMIN"].includes(user?.role || "") || ["discussions", "projects", "lost-found"].includes(module));
+  const canPublish =
+    user?.department !== "Not assigned" &&
+    (["FACULTY", "HOD", "ADMIN"].includes(user?.role || "") ||
+      ["discussions", "projects", "lost-found"].includes(module));
   return (
     <Stack spacing={3}>
       <PageHeader
@@ -132,9 +144,15 @@ export default function LivePortal() {
           assignment.
         </Alert>
       )}
-      {user?.department === "Not assigned" &&
-        path === "dashboard" && <MembershipRequest />}
-      {user?.role === "ADMIN" && path === "dashboard" && <details className="panel-card" style={{padding:20}}><summary>Manage academic records and access</summary><AcademicManager /></details>}
+      {user?.department === "Not assigned" && path === "dashboard" && (
+        <MembershipRequest />
+      )}
+      {user?.role === "ADMIN" && path === "dashboard" && (
+        <details className="panel-card" style={{ padding: 20 }}>
+          <summary>Manage academic records and access</summary>
+          <AcademicManager />
+        </details>
+      )}
       {module === "resources" && <DocumentUpload />}
       {path === "hub" && (
         <div className="flex flex-wrap gap-2">
@@ -143,7 +161,11 @@ export default function LivePortal() {
               <Button
                 key={k}
                 variant={module === k ? "contained" : "outlined"}
-                onClick={() => setModule(k)}
+                onClick={() => {
+                  setModule(k);
+                  setQuery("");
+                  list.reset();
+                }}
               >
                 {modules[k].title}
               </Button>
@@ -159,7 +181,10 @@ export default function LivePortal() {
             <TextField
               label="Search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                list.reset();
+              }}
             />
             {canPublish && (
               <Button
@@ -171,80 +196,66 @@ export default function LivePortal() {
                 Create {module === "notices" ? "announcement" : "record"}
               </Button>
             )}
-            <Button
-              onClick={() => {
-                const data = rows.filter((r) =>
-                  (r.title + " " + r.content)
-                    .toLowerCase()
-                    .includes(query.toLowerCase()),
-                );
-                const url = URL.createObjectURL(
-                  new Blob([JSON.stringify(data, null, 2)], {
-                    type: "application/json",
-                  }),
-                );
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = module + ".json";
-                a.click();
-                URL.revokeObjectURL(url);
-              }}
-            >
-              Export results
-            </Button>
+            <ExportRecords
+              endpoint={"/" + module}
+              filters={{ q: query.trim() }}
+            />
           </div>
-          <div className="resource-grid">
-            {rows
-              .filter((r) =>
-                (r.title + " " + r.content)
-                  .toLowerCase()
-                  .includes(query.toLowerCase()),
-              )
-              .map((r) => (
-                <article
-                  className="panel-card"
-                  style={{ padding: 24 }}
-                  key={r.id}
-                >
-                  <h2>{r.title}</h2>
-                  <p style={{ whiteSpace: "pre-wrap" }}>{r.content}</p>
-                  {Object.entries(r.details || {}).map(([k, v]) => (
-                    <p key={k}>
-                      <strong>{k.replaceAll("_", " ")}:</strong>{" "}
-                      {k.endsWith("url") && /^https?:\/\//.test(v) ? (
-                        <a
-                          href={v}
-                          target="_blank"
-                          rel="noreferrer"
-                          style={{ textDecoration: "underline" }}
-                        >
-                          Open link ↗
-                        </a>
-                      ) : (
-                        v
-                      )}
-                    </p>
-                  ))}
-                  <small>{new Date(r.created_at).toLocaleDateString()}</small>
-                  <div className="flex flex-wrap gap-2">
-                    {(r.author_id === user?.id || user?.role === "ADMIN") && (
-                      <>
-                        <Button onClick={() => setEditing(r)}>Edit</Button>
-                        <Button color="error" onClick={() => setDeleting(r.id)}>
-                          Delete
-                        </Button>
-                      </>
+          {list.error && (
+            <Alert severity="error">
+              {list.error}
+              <Button onClick={list.reload}>Retry</Button>
+            </Alert>
+          )}
+          {list.loading && <span role="status">Loading matching records…</span>}
+          <RecordPagination {...list} />
+          <div className="resource-grid" aria-busy={list.loading}>
+            {rows.map((r) => (
+              <article
+                className="panel-card"
+                style={{ padding: 24 }}
+                key={r.id}
+              >
+                <h2>{r.title}</h2>
+                <p style={{ whiteSpace: "pre-wrap" }}>{r.content}</p>
+                {Object.entries(r.details || {}).map(([k, v]) => (
+                  <p key={k}>
+                    <strong>{k.replaceAll("_", " ")}:</strong>{" "}
+                    {k.endsWith("url") && /^https?:\/\//.test(v) ? (
+                      <a
+                        href={v}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ textDecoration: "underline" }}
+                      >
+                        Open link ↗
+                      </a>
+                    ) : (
+                      v
                     )}
-                  </div>
-                  {["events", "opportunities", "discussions"].includes(
-                    module,
-                  ) && <PublicationActions id={r.id} module={module} />}
-                </article>
-              ))}
+                  </p>
+                ))}
+                <small>{new Date(r.created_at).toLocaleDateString()}</small>
+                <div className="flex flex-wrap gap-2">
+                  {(r.author_id === user?.id || user?.role === "ADMIN") && (
+                    <>
+                      <Button onClick={() => setEditing(r)}>Edit</Button>
+                      <Button color="error" onClick={() => setDeleting(r.id)}>
+                        Delete
+                      </Button>
+                    </>
+                  )}
+                </div>
+                {["events", "opportunities", "discussions"].includes(
+                  module,
+                ) && <PublicationActions id={r.id} module={module} />}
+              </article>
+            ))}
           </div>
-          {!rows.length && (
+          {!list.loading && !rows.length && (
             <div className="panel-card" style={{ padding: 32 }}>
-              No records yet. New campus updates will appear here.
+              No records match this view. Try another search or create a campus
+              record.
             </div>
           )}
         </>

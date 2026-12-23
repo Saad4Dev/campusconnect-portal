@@ -1,6 +1,10 @@
+import { csvCell, downloadFile } from "../lib/reportExport";
+import { usePagedRecords, useDebouncedSearch } from "../lib/pagination";
+import { RecordPagination } from "./RecordPagination";
+import { ExportRecords } from "./ExportRecords";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, MenuItem, Stack, TextField } from "@mui/material";
-import { AnimatedNumber } from './AnimatedNumber'
+import { AnimatedNumber } from "./AnimatedNumber";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../lib/api";
 type Row = {
@@ -11,14 +15,14 @@ type Row = {
   attendance_date: string;
   subjects: { name: string };
   remarks: string | null;
+  studentName?: string;
 };
 type Student = { id: number; full_name: string };
 type Subject = { id: number; name: string };
 export function LiveAttendance() {
   const { user } = useAuth();
   const staff = user?.role !== "STUDENT";
-  const [rows, setRows] = useState<Row[]>([]),
-    [students, setStudents] = useState<Student[]>([]),
+  const [students, setStudents] = useState<Student[]>([]),
     [subjects, setSubjects] = useState<Subject[]>([]),
     [student, setStudent] = useState(""),
     [subject, setSubject] = useState(""),
@@ -29,14 +33,63 @@ export function LiveAttendance() {
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
     [query, setQuery] = useState("");
+  const [historySubject, setHistorySubject] = useState(""),
+    [historyStatus, setHistoryStatus] = useState(""),
+    [from, setFrom] = useState(""),
+    [to, setTo] = useState("");
+  const search = useDebouncedSearch(query);
+  const filters = {
+    q: search,
+    subjectId: historySubject || undefined,
+    status: historyStatus || undefined,
+    from: from || undefined,
+    to: to || undefined,
+  };
+  const list = usePagedRecords<Row>("/attendance", filters),
+    rows = list.items;
+  const [report, setReport] = useState<{
+      total: number;
+      present: number;
+      percentage: number;
+      subjects: Array<{
+        subjectId: number;
+        name: string;
+        total: number;
+        present: number;
+        percentage: number;
+      }>;
+    }>({ total: 0, present: 0, percentage: 0, subjects: [] }),
+    [reportError, setReportError] = useState(""),
+    [reportVersion, setReportVersion] = useState(0),
+    [readyReport, setReadyReport] = useState("");
+  const filterKey = JSON.stringify(filters);
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    api
+      .get("/attendance/report", {
+        params: JSON.parse(filterKey),
+        signal: controller.signal,
+      })
+      .then((r) => {
+        if (active) {
+          setReport(r.data);
+          setReportError("");
+          setReadyReport(filterKey + ":" + reportVersion);
+        }
+      })
+      .catch(() => {
+        if (active && !controller.signal.aborted)
+          setReportError("Unable to calculate the full report.");
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [filterKey, reportVersion]);
   const refresh = useCallback(async () => {
     try {
-      const [a, s] = await Promise.all([
-        api.get("/attendance"),
-        api.get("/subjects"),
-      ]);
-      setRows(a.data);
-      setSubjects(s.data);
+      setSubjects((await api.get("/subjects")).data);
     } catch {
       setMessage("Unable to load attendance. Please try again.");
     }
@@ -46,10 +99,20 @@ export function LiveAttendance() {
   }, [refresh]);
   useEffect(() => {
     if (!staff || !subject) return;
-    let active=true;
-    api.get('/students', {params:{subjectId:subject}}).then(r=>{if(active){setStudents(r.data);setStudent('');}}).catch(()=>setMessage('Unable to load enrolled students.'));
-    return ()=>{active=false;};
-  },[staff,subject]);
+    let active = true;
+    api
+      .get("/students", { params: { subjectId: subject } })
+      .then((r) => {
+        if (active) {
+          setStudents(r.data);
+          setStudent("");
+        }
+      })
+      .catch(() => setMessage("Unable to load enrolled students."));
+    return () => {
+      active = false;
+    };
+  }, [staff, subject]);
   const save = async () => {
     setBusy(true);
     try {
@@ -70,6 +133,8 @@ export function LiveAttendance() {
           status,
         });
       await refresh();
+      list.reload();
+      setReportVersion((v) => v + 1);
       setMessage("Attendance saved.");
     } catch {
       setMessage(
@@ -84,22 +149,20 @@ export function LiveAttendance() {
       {message && <Alert severity="info">{message}</Alert>}
       <section className="panel-card" style={{ padding: 24 }}>
         <h2>Subject attendance</h2>
-        <p>Calculated from recorded classes · Target 75%</p>
+        <p>
+          All matching records · {report.total.toLocaleString()} classes ·{" "}
+          {report.percentage}% overall · Target 75%
+        </p>
+        {reportError && <Alert severity="error">{reportError}</Alert>}
         <div className="subject-attendance-chart">
           {subjects.map((s, index) => {
-            const matching = rows.filter((r) => r.subject_id === s.id);
-            const pct = matching.length
-              ? Math.round(
-                  (matching.filter((r) => r.status !== "ABSENT").length /
-                    matching.length) *
-                    100,
-                )
-              : 0;
+            const matching = report.subjects.find((r) => r.subjectId === s.id);
+            const pct = matching?.percentage || 0;
             return (
               <div key={s.id}>
                 <div className="subject-attendance-label">
                   <strong>{s.name}</strong>
-                  <AnimatedNumber value={pct} suffix="%" delay={index*.1} />
+                  <AnimatedNumber value={pct} suffix="%" delay={index * 0.1} />
                 </div>
                 <div
                   className="subject-attendance-track"
@@ -125,7 +188,7 @@ export function LiveAttendance() {
                   />
                   <span className="attendance-target" />
                 </div>
-                <p>{matching.length} class records</p>
+                <p>{matching?.total || 0} class records</p>
               </div>
             );
           })}
@@ -143,7 +206,11 @@ export function LiveAttendance() {
               select
               label="Subject"
               value={subject}
-              onChange={(e) => {setSubject(e.target.value);setStudents([]);setStudent("");}}
+              onChange={(e) => {
+                setSubject(e.target.value);
+                setStudents([]);
+                setStudent("");
+              }}
             >
               {subjects.map((s) => (
                 <MenuItem key={s.id} value={s.id}>
@@ -208,7 +275,9 @@ export function LiveAttendance() {
               </>
             )}
             <Button
-              disabled={busy || !subject || (bulk ? !students.length : !student)}
+              disabled={
+                busy || !subject || (bulk ? !students.length : !student)
+              }
               variant="contained"
               onClick={() => void save()}
             >
@@ -218,58 +287,138 @@ export function LiveAttendance() {
         </section>
       )}
       <section className="panel-card" style={{ padding: 24 }}>
-        <div className="flex flex-wrap gap-3">
+        <div className="report-filters">
           <TextField
             label="Filter attendance"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              list.reset();
+            }}
           />
-          <Button
-            onClick={() => {
-              const csv = [
-                "Date,Subject,Student ID,Status",
-                ...rows.map((r) =>
-                  [
-                    r.attendance_date,
-                    JSON.stringify(r.subjects?.name || ""),
-                    r.student_id,
-                    r.status,
-                  ].join(","),
-                ),
-              ].join("\n");
-              const u = URL.createObjectURL(
-                new Blob([csv], { type: "text/csv" }),
-              );
-              const a = document.createElement("a");
-              a.href = u;
-              a.download = "attendance.csv";
-              a.click();
-              URL.revokeObjectURL(u);
+          <TextField
+            select
+            label="Report subject"
+            value={historySubject}
+            onChange={(e) => {
+              setHistorySubject(e.target.value);
+              list.reset();
             }}
           >
-            Export CSV
+            <MenuItem value="">All subjects</MenuItem>
+            {subjects.map((s) => (
+              <MenuItem key={s.id} value={s.id}>
+                {s.name}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            label="Report status"
+            value={historyStatus}
+            onChange={(e) => {
+              setHistoryStatus(e.target.value);
+              list.reset();
+            }}
+          >
+            <MenuItem value="">All statuses</MenuItem>
+            {["PRESENT", "ABSENT", "LATE"].map((s) => (
+              <MenuItem key={s} value={s}>
+                {s}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            label="From date"
+            type="date"
+            value={from}
+            onChange={(e) => {
+              setFrom(e.target.value);
+              list.reset();
+            }}
+            slotProps={{ inputLabel: { shrink: true } }}
+          />
+          <TextField
+            label="To date"
+            type="date"
+            value={to}
+            onChange={(e) => {
+              setTo(e.target.value);
+              list.reset();
+            }}
+            slotProps={{ inputLabel: { shrink: true } }}
+          />
+          <ExportRecords
+            endpoint="/attendance"
+            filters={{ ...filters, q: query.trim() }}
+            format="csv"
+          />
+          <Button
+            disabled={
+              readyReport !== filterKey + ":" + reportVersion ||
+              !!reportError ||
+              query.trim() !== search
+            }
+            onClick={() => {
+              const rows = [
+                ["CampusConnect attendance summary"],
+                ["Generated at", new Date().toISOString()],
+                ["Search", search],
+                [
+                  "Subject filter",
+                  historySubject
+                    ? subjects.find((s) => String(s.id) === historySubject)
+                        ?.name
+                    : "All subjects",
+                ],
+                ["Status filter", historyStatus || "All statuses"],
+                ["From", from || "All dates"],
+                ["To", to || "All dates"],
+                [],
+                ["Subject", "Class records", "Attended", "Attendance %"],
+                ["Overall", report.total, report.present, report.percentage],
+                ...report.subjects.map((s) => [
+                  s.name,
+                  s.total,
+                  s.present,
+                  s.percentage,
+                ]),
+              ];
+              downloadFile(
+                [
+                  "\uFEFF" +
+                    rows.map((row) => row.map(csvCell).join(",")).join("\r\n"),
+                ],
+                "text/csv;charset=utf-8",
+                "attendance-summary-" +
+                  new Date().toISOString().slice(0, 10) +
+                  ".csv",
+              );
+            }}
+          >
+            Download summary CSV
           </Button>
         </div>
-        {rows
-          .filter((r) =>
-            (r.subjects?.name + " " + r.attendance_date + " " + r.status)
-              .toLowerCase()
-              .includes(query.toLowerCase()),
-          )
-          .map((r) => (
-            <article className="list-card" key={r.id}>
-              <strong>{r.subjects?.name}</strong>
-              <p>
-                {r.attendance_date} · {r.status}
-                {staff
-                  ? " · " +
-                    (students.find((s) => s.id === r.student_id)?.full_name ||
-                      r.student_id)
-                  : ""}
-              </p>
-            </article>
-          ))}
-        {!rows.length && <p>No attendance records yet.</p>}
+        {list.error && (
+          <Alert severity="error">
+            {list.error}
+            <Button onClick={list.reload}>Retry</Button>
+          </Alert>
+        )}
+        {list.loading && <p role="status">Loading attendance records…</p>}
+        <RecordPagination {...list} />
+        {rows.map((r) => (
+          <article className="list-card" key={r.id}>
+            <strong>{r.subjects?.name}</strong>
+            <p>
+              {r.attendance_date} · {r.status}
+              {staff ? " · " + (r.studentName || r.student_id) : ""}
+            </p>
+          </article>
+        ))}
+        {!list.loading && !rows.length && (
+          <p>No attendance records match these filters.</p>
+        )}
       </section>
     </Stack>
   );
