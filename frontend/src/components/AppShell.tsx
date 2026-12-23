@@ -185,7 +185,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {user?.role === "HOD"
                 ? "Department head"
                 : user?.role.toLowerCase()}{" "}
-              · Computer Science
+              · {user?.department || "Campus workspace"}
             </small>
           </div>
           <button

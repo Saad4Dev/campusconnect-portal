@@ -79,6 +79,7 @@ export function PublicationActions({
           </Button>
         )}
       </div>
+      {['ADMIN','FACULTY','HOD'].includes(user?.role || '') && ['events','opportunities'].includes(module) && <details><summary>Campus participation ({items.filter(i=>['application','registration'].includes(i.kind)).length})</summary>{items.filter(i=>['application','registration'].includes(i.kind)).map(i=><p key={i.id}>Profile {i.owner_id} · {i.kind==='application'?'Application received':'Registered'}</p>)}</details>}
       {module === "discussions" && (
         <>
           {items
