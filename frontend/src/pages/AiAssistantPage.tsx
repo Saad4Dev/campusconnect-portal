@@ -1,6 +1,7 @@
 import { useAuth } from "../context/AuthContext";
 import { readStored, usePersistentState } from "../lib/storage";
 import { DEMO_MODE } from "../lib/demoService";
+import { useReducedMotionPreference } from "../lib/viewportMotion";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { motion } from "framer-motion";
 import { Alert, Button, Grid, Stack, TextField } from "@mui/material";
@@ -79,11 +80,13 @@ export function AiAssistantPage() {
   const [result, setResult] = useState<AiAnswer | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const messagesRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = useReducedMotionPreference();
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, loading]);
+    const list = messagesRef.current;
+    list?.scrollTo({ top: list.scrollHeight, behavior: reducedMotion ? "instant" : "smooth" });
+  }, [messages, loading, reducedMotion]);
 
   const history = useMemo(
     () =>
@@ -348,6 +351,7 @@ export function AiAssistantPage() {
               </div>
 
               <div
+                ref={messagesRef}
                 className="chat-messages flex-1 space-y-4 overflow-y-auto px-4 py-4"
                 role="log"
                 aria-label="Conversation"
@@ -411,7 +415,6 @@ export function AiAssistantPage() {
                 ))}
 
                 {loading ? <TypingIndicator /> : null}
-                <div ref={bottomRef} />
               </div>
 
               <div className="border-t border-white/10 px-4 py-4">

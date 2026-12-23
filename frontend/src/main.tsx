@@ -11,6 +11,9 @@ import "./layout-refinements.css";
 import "./indigo.css";
 import { MotionConfig } from "framer-motion";
 import { AppearanceProvider } from "./context/AppearanceContext";
+// AppShell owns scroll resets, including its scrollable content ancestors.
+// Native Back/Forward restoration must not overwrite them after route commit.
+if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AppearanceProvider>

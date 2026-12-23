@@ -10,6 +10,7 @@ import {
   DialogContent,
   useMediaQuery,
   Alert,
+  ClickAwayListener,
 } from "@mui/material";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePageEntrances } from "../lib/viewportMotion";
@@ -116,6 +117,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       : noticeIds.filter((id) => !seenNotices.includes(id)).length;
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const closeNavigationOverlays = () => {
+      setQuery("");
+      setSearchOpen(false);
+      setProfileAnchor(null);
+      setOpen(false);
+    };
+    window.addEventListener("popstate", closeNavigationOverlays);
+    return () => window.removeEventListener("popstate", closeNavigationOverlays);
+  }, []);
   const { mode: theme, setMode: setTheme } = useAppearance();
   useEffect(() => {
     document.title = `${navigation.find((n) => n.path === location.pathname)?.label || "Campus"} · CampusConnect`;
@@ -268,41 +280,56 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <Search size={20} />
             </button>
-            <div className="global-search">
-              <Search size={16} />
-              <input
-                aria-label="Search campus pages"
-                placeholder="Find your way around…"
-                value={query}
+            <ClickAwayListener onClickAway={() => { if (!isMobile) setQuery(""); }}>
+              <div
+                className="global-search"
+                onBlur={(e) => {
+                  if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setQuery("");
+                }}
                 onKeyDown={(e) => {
-                  if (e.key === "Escape") setQuery("");
-                  if (e.key === "Enter" && results[0]) {
+                  if (e.key === "Escape") {
                     e.preventDefault();
-                    navigate(results[0].path);
                     setQuery("");
+                    searchInputRef.current?.focus();
                   }
                 }}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              {query && (
-                <div className="search-results">
-                  {results.length ? (
-                    results.map((r) => (
-                      <Link
-                        key={r.path}
-                        to={r.path}
-                        onClick={() => setQuery("")}
-                      >
-                        {r.label}
-                        <ArrowUpRight size={15} />
-                      </Link>
-                    ))
-                  ) : (
-                    <p>No pages found. Try “attendance”.</p>
-                  )}
-                </div>
-              )}
-            </div>
+              >
+                <Search size={16} />
+                <input
+                  ref={searchInputRef}
+                  aria-controls={query ? "campus-search-results" : undefined}
+                  aria-label="Search campus pages"
+                  placeholder="Find your way around…"
+                  value={query}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && results[0]) {
+                      e.preventDefault();
+                      navigate(results[0].path);
+                      setQuery("");
+                    }
+                  }}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                {query && (
+                  <nav className="search-results" id="campus-search-results" aria-label="Campus page suggestions">
+                    {results.length ? (
+                      results.map((r) => (
+                        <Link
+                          key={r.path}
+                          to={r.path}
+                          onClick={() => setQuery("")}
+                        >
+                          {r.label}
+                          <ArrowUpRight size={15} />
+                        </Link>
+                      ))
+                    ) : (
+                      <p>No pages found. Try “attendance”.</p>
+                    )}
+                  </nav>
+                )}
+              </div>
+            </ClickAwayListener>
             <button
               className="icon-button"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
