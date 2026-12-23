@@ -485,17 +485,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (path === "departments")
       return res.json(checked(await db.from("departments").select("*")));
-    if (path === "subjects")
-      return res.json(checked(await db.from("subjects").select("*")));
-    if (path === "students")
-      return res.json(
-        checked(
-          await db
-            .from("profiles")
-            .select("id,full_name,year_of_study,division")
-            .eq("role", "STUDENT"),
-        ),
-      );
+    if (path === "subjects") {
+      let query = db.from("subjects").select("*");
+      if(profile.role==='FACULTY')query=query.eq('faculty_id',profile.id);
+      return res.json(checked(await query));
+    }
+    if (path === "students") {
+      let query = db.from("profiles").select("id,full_name,year_of_study,division").eq("role", "STUDENT");
+      if(req.query.subjectId){
+        const subjectId=z.coerce.number().int().positive().parse(req.query.subjectId);
+        const enrolments=checked(await db.from('enrolments').select('student_id').eq('subject_id',subjectId));
+        if(!enrolments.length)return res.json([]);
+        query=query.in('id',enrolments.map(e=>e.student_id));
+      }
+      return res.json(checked(await query));
+    }
     if (path === "timetable/manage") {
       if (!["ADMIN", "HOD"].includes(profile.role))
         throw new HttpError(403, "Department head access required.");

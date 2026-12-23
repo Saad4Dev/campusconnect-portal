@@ -45,6 +45,12 @@ export function LiveAttendance() {
   useEffect(() => {
     void Promise.resolve().then(refresh);
   }, [refresh]);
+  useEffect(() => {
+    if (!staff || !subject) return;
+    let active=true;
+    api.get('/students', {params:{subjectId:subject}}).then(r=>{if(active){setStudents(r.data);setStudent('');}}).catch(()=>setMessage('Unable to load enrolled students.'));
+    return ()=>{active=false;};
+  },[staff,subject]);
   const save = async () => {
     setBusy(true);
     try {
