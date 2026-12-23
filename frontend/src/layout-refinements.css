@@ -688,3 +688,16 @@
 .dashboard-banner,.auth-story { background:linear-gradient(120deg,#172b51,#254f92); }
 .panel-card,.dashboard-panel { border-color:var(--line); }
 .resource-grid article p { overflow-wrap:anywhere; }
+.module-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.module-metrics > * { min-width: 0; }
+@media (max-width: 1100px) {
+  .module-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .module-metrics { gap: 12px; }
+  .module-metrics .module-metric { padding: 18px; }
+}
