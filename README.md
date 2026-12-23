@@ -25,13 +25,13 @@ The study companion provides automated campus guidance from accessible records. 
 
 Use Node 22 or newer. Run `npm ci` and `npm --prefix frontend ci`.
 
-Create a private `.env.server.local` with `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `APP_URL`. Never commit environment files. Start the API with `npm run dev:api`; start Vite with `npm --prefix frontend run dev -- --port 4287`.
+Create a private `.env.server.local` with `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `CAMPUS_APP_URL`. Never commit environment files. Start the API with `npm run dev:api`; start Vite with `npm --prefix frontend run dev -- --port 4287`.
 
 `npm run build` checks server and frontend TypeScript and builds the frontend. `npm run lint` checks the frontend. `npm --prefix frontend test` runs browser tests. The account integration suite requires privately provisioned fixtures; it skips when they are absent. `scripts/verify-backend.mjs` and `scripts/verify-auth.mjs` exercise the dedicated project using local owner credentials.
 
 ## Deployment
 
-Official repository: `Saad4Dev/campusconnect-portal`. Vercel project: `saad4devs-projects/campusconnect-portal`. Root configuration is `vercel.json`. Production variables: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `APP_URL`. Pushes to main trigger production builds.
+Official repository: `Saad4Dev/campusconnect-portal`. Vercel project: `saad4devs-projects/campusconnect-portal`. Root configuration is `vercel.json`. Production variables: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `CAMPUS_APP_URL`. Pushes to main trigger production builds.
 
 The original CampusConnect history was merged into the new repository without rewriting either history. The original CampusConnect and SkinAlyze repositories and deployments are separate.
 

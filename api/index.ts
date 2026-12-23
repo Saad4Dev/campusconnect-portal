@@ -55,7 +55,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           password: input.password,
           options: {
             data: { full_name: input.fullName },
-            emailRedirectTo: process.env.APP_URL + "/auth/callback",
+            emailRedirectTo: (process.env.CAMPUS_APP_URL || 'https://campusconnect-portal-mu.vercel.app') + "/auth/callback",
           },
         }),
       );
@@ -70,7 +70,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { email } = z.object({ email: z.email() }).parse(body);
       checked(
         await client().auth.resetPasswordForEmail(email, {
-          redirectTo: process.env.APP_URL + "/auth/callback?recovery=1",
+          redirectTo: (process.env.CAMPUS_APP_URL || 'https://campusconnect-portal-mu.vercel.app') + "/auth/callback?recovery=1",
         }),
       );
       return res.json({
