@@ -45,18 +45,12 @@ export async function authenticate(req: VercelRequest) {
   const { data, error } = await db.auth.getUser(header.slice(7));
   if (error || !data.user)
     throw new HttpError(401, "Your session expired. Sign in again.");
-  const profile = checked(
-    await db
-      .from("profiles")
-      .select("*,departments(name)")
-      .eq("auth_id", data.user.id)
-      .single(),
-  );
-  checked(
-    await db.rpc("consume_request", {
-      request_bucket: req.method === "GET" ? "read" : "write",
-    }),
-  );
+  const [profileResult, rateResult] = await Promise.all([
+    db.from("profiles").select("*,departments(name)").eq("auth_id", data.user.id).single(),
+    db.rpc("consume_request", { request_bucket: req.method === "GET" ? "read" : "write" }),
+  ]);
+  const profile = checked(profileResult);
+  checked(rateResult);
   return { db, user: data.user, profile };
 }
 export type Context = Awaited<ReturnType<typeof authenticate>>;
