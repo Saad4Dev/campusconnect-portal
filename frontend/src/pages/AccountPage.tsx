@@ -51,7 +51,7 @@ export default function AccountPage() {
       <Button type="submit" variant="contained" loading={busy} disabled={busy || cooldown > 0} startIcon={<Mail size={17} />}>{cooldown ? `Request again in ${cooldown}s` : "Send password reset link"}</Button>
       <EmailRequest email={email} />
     </form>}
-    <p className="auth-help">Check spam or junk if your email hasn’t arrived. Allow a few minutes before requesting another link. Links expire after 30 minutes.{link.type === 'invite' && ' For a new invitation, contact your campus administrator.'}</p>
+    {!done && (!hasLink || invalid) && <p className="auth-help">Check spam or junk if your email hasn’t arrived. Allow a few minutes before requesting another link. Links expire after 30 minutes.{link.type === 'invite' && ' For a new invitation, contact your campus administrator.'}</p>}
     <Link className="auth-back-link" to="/login">Back to sign in</Link>
   </AuthLayout>
 }
