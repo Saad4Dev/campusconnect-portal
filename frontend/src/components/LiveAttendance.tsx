@@ -37,11 +37,10 @@ export function LiveAttendance() {
       ]);
       setRows(a.data);
       setSubjects(s.data);
-      if (staff) setStudents((await api.get("/students")).data);
     } catch {
       setMessage("Unable to load attendance. Please try again.");
     }
-  }, [staff]);
+  }, []);
   useEffect(() => {
     void Promise.resolve().then(refresh);
   }, [refresh]);
@@ -144,7 +143,7 @@ export function LiveAttendance() {
               select
               label="Subject"
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              onChange={(e) => {setSubject(e.target.value);setStudents([]);setStudent("");}}
             >
               {subjects.map((s) => (
                 <MenuItem key={s.id} value={s.id}>
@@ -209,7 +208,7 @@ export function LiveAttendance() {
               </>
             )}
             <Button
-              disabled={busy || !subject || (!bulk && !student)}
+              disabled={busy || !subject || (bulk ? !students.length : !student)}
               variant="contained"
               onClick={() => void save()}
             >
