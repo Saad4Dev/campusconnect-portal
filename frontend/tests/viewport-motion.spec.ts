@@ -69,3 +69,20 @@ test('sign-in shows loading feedback and blocks repeated submissions', async ({ 
   await expect(page.getByRole('button', { name: 'Sign in to workspace', exact: true })).toBeEnabled()
   expect(requests).toBe(1)
 })
+
+test('filled action buttons keep a visible keyboard focus ring in both themes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Explore Preview', exact: true }).click()
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => localStorage.setItem('campusconnect_theme', JSON.stringify(theme)), theme)
+    await page.goto('/profile')
+    await page.getByRole('button', { name: 'Edit profile', exact: true }).click()
+    await page.getByRole('button', { name: 'Cancel', exact: true }).focus()
+    await page.keyboard.press('Tab')
+    const save = page.getByRole('button', { name: 'Save profile', exact: true })
+    await expect(save).toBeFocused()
+    await expect(save).toHaveCSS('outline-color', theme === 'light' ? 'rgb(81, 69, 205)' : 'rgb(184, 172, 255)')
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  }
+})

@@ -48,7 +48,7 @@ export function AppTheme({ children }: { children: ReactNode }) {
                 "&:hover": { transform: "translateY(-1px)" },
                 "&:active": { transform: "translateY(0) scale(.98)" },
                 "&.Mui-disabled": { transform: "none" },
-                "&.Mui-focusVisible": { outline: "2px solid currentColor", outlineOffset: 3 },
+                "&.Mui-focusVisible": { outline: `2px solid ${mode === "dark" ? "#B8ACFF" : "#5145CD"}`, outlineOffset: 3 },
               },
               outlined: {
                 borderColor: mode === "dark" ? "#534D70" : "#C9C6DF",
