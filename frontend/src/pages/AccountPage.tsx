@@ -5,8 +5,8 @@ export default function AccountPage() {
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [message, setMessage] = useState(
-      location.hash.includes("access_token")
-        ? "Email link verified. Continue below."
+      location.hash.includes("access_token") || new URLSearchParams(location.search).has("verified")
+        ? "Email link verified. Open your workspace or continue below."
         : "",
     ),
     [busy, setBusy] = useState(false);
@@ -21,11 +21,7 @@ export default function AccountPage() {
       localStorage.setItem("campusconnect_token", token);
       const refresh = params.get("refresh_token");
       if (refresh) localStorage.setItem("campusconnect_refresh", refresh);
-      history.replaceState(
-        null,
-        "",
-        recovery ? "/account?recovery=1" : "/account?verified=1",
-      );
+      window.location.replace(recovery ? "/account?recovery=1" : "/account?verified=1");
     }
   }, [token, recovery]);
   return (
