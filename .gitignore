@@ -37,3 +37,6 @@ Thumbs.db
 .vercel/
 frontend/test-results/
 frontend/playwright-report/
+
+# Supabase CLI runtime metadata
+supabase/.temp/
