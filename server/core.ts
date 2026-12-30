@@ -23,8 +23,10 @@ export function client(token?: string) {
   });
 }
 export function checked<
-  T extends { data: unknown; error: { message: string; code?: string } | null },
+  T extends { data: unknown; error: { message: string; code?: string } | null; status?: number },
 >(result: T): NonNullable<T["data"]> {
+  if (result.error && (result.status === 0 || (result.status || 0) >= 500 || ["PGRST000", "PGRST001", "PGRST002", "PGRST003", "08000", "08006", "57P01"].includes(result.error.code || "")))
+    throw new HttpError(503, "Campus data is temporarily unavailable. Your account is safe; please try again shortly. Guest preview is still available.", "database_unavailable");
   if (result.error)
     throw new HttpError(
       result.error.message.startsWith("Rate limit")

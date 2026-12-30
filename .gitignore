@@ -40,3 +40,6 @@ frontend/playwright-report/
 
 # Supabase CLI runtime metadata
 supabase/.temp/
+
+# Local backend health report
+backend-health-report.json

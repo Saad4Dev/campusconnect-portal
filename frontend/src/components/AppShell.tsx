@@ -1,3 +1,4 @@
+import { BackendStatus } from "./BackendStatus";
 import { api } from "../lib/api";
 import type { Notice } from "../types";
 import { usePersistentState } from "../lib/storage";
@@ -394,6 +395,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         {sessionError && <Alert severity="warning" action={<button type="button" onClick={() => window.location.reload()}>Reconnect</button>}>{sessionError}</Alert>}
+        <BackendStatus preview={!!token?.startsWith("demo:")} />
         {roleError && (
           <Alert severity="error" onClose={() => setRoleError("")}>
             {roleError}

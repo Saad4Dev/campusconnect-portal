@@ -21,7 +21,7 @@ export function authFailure(error: AuthError, emailRequest = false): never {
     case "user_already_exists": case "email_exists": throw new HttpError(409, "This address may already have an account. Try signing in or resetting your password.", "account_exists");
   }
   if (error.status === 429) throw new HttpError(429, "Too many requests. Please try again later.", "rate_limited");
-  if (error.status && error.status >= 500) throw new HttpError(502, emailRequest ? "We could not request your email. Please try again shortly or contact your campus administrator." : "Account services are temporarily unavailable. Please try again shortly.", "auth_unavailable");
+  if (!error.status || error.status >= 500) throw new HttpError(503, emailRequest ? "We could not request your email. Please try again shortly or contact your campus administrator." : "Account services are temporarily unavailable. Please try again shortly.", "auth_unavailable");
   throw new HttpError(error.status === 401 ? 401 : 400, "We could not complete this request. Use a fresh email link or try again.", "auth_request_failed");
 }
 export function serviceClient() {

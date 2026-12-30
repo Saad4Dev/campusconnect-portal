@@ -59,3 +59,7 @@
 :root[data-theme] .auth-refresh .auth-tabs button:not(.active) { background: transparent !important; color: var(--muted) !important; }
 :root[data-theme] .auth-refresh .auth-tabs button:not(.active):hover { background: var(--surface) !important; color: var(--text) !important; }
 :root[data-theme] .auth-refresh .auth-tabs button.active { background: #5145cd !important; color: #fff !important; }
+
+.backend-status { margin-bottom: 16px; }
+.backend-status .MuiAlert-message { overflow-wrap: anywhere; }
+.backend-status .MuiAlert-action { align-items: flex-start; }

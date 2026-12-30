@@ -1,3 +1,4 @@
+import { BackendAvailabilityProvider } from "./context/BackendAvailability";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
@@ -26,11 +27,11 @@ createRoot(document.getElementById("root")!).render(
       <AppTheme>
         <MotionConfig reducedMotion="user">
           <BrowserRouter>
-            <AuthProvider>
+            <AuthProvider><BackendAvailabilityProvider>
               <AppErrorBoundary>
                 <App />
               </AppErrorBoundary>
-            </AuthProvider>
+            </BackendAvailabilityProvider></AuthProvider>
           </BrowserRouter>
         </MotionConfig>
       </AppTheme>

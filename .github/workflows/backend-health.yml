@@ -1,0 +1,47 @@
+name: CampusConnect backend health
+
+on:
+  schedule:
+    # Three checks daily, off the busy top-of-hour window (UTC).
+    - cron: '23 */8 * * *'
+  workflow_dispatch:
+    inputs:
+      notification_drill:
+        description: 'Test a failure notification after checking the real backend (does not interrupt production)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: campusconnect-backend-health
+  cancel-in-progress: false
+
+jobs:
+  health:
+    if: github.repository == 'Saad4Dev/campusconnect-portal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out monitoring scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Use Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Check production API, PostgreSQL and authentication
+        env:
+          HEALTH_ALERT_DRILL: ${{ inputs.notification_drill == true && 'true' || 'false' }}
+        run: node scripts/monitor-backend.mjs
+      - name: Notify on failure or recovery
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/notify-backend-health.mjs

@@ -33,5 +33,6 @@ api.interceptors.response.use(r => r, async error => {
     }
   }
   if (error.response?.data?.message) error.message = error.response.data.message
+  else if (!error.response || error.response.status >= 500) error.message = 'Campus services are temporarily unavailable. Please try again shortly. Guest preview is still available.'
   return Promise.reject(error)
 })

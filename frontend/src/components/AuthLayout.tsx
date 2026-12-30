@@ -1,3 +1,4 @@
+import { BackendStatus } from "./BackendStatus"
 import type { ReactNode } from 'react'
 import { GraduationCap, Moon, Sun } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -12,7 +13,7 @@ export function AuthLayout({ title, description, children }: { title: string; de
     </section>
     <section className="auth-panel">
       <header className="auth-access-header"><Link className="auth-mobile-brand" to="/login"><GraduationCap size={24} />CampusConnect</Link><button type="button" className="icon-button" aria-label="Toggle color theme" onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>{mode === 'light' ? <Moon size={20} /> : <Sun size={20} />}</button></header>
-      <div className="auth-form-wrap"><h1>{title}</h1><p className="auth-description">{description}</p>{children}</div>
+      <div className="auth-form-wrap"><h1>{title}</h1><p className="auth-description">{description}</p><BackendStatus />{children}</div>
       <footer className="auth-access-footer">CampusConnect · Your connected campus</footer>
     </section>
   </main>

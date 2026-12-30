@@ -1,3 +1,4 @@
+import { backendHealth } from "../server/health.js";
 import { handlePublicAuth, authFailure, serviceClient, appURL, emailInput, newPassword, updatePassword } from "../server/auth.js";
 import {
   listOptions,
@@ -22,11 +23,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const body = req.body || {};
     if (Number(req.headers["content-length"] || 0) > 65536)
       throw new HttpError(413, "Request is too large.");
-    if (path === "health")
-      return res.json({
-        status: "ok",
-        accountsConfigured: !!process.env.SUPABASE_URL,
-      });
+    if (path === "health" && method === "GET") {
+      const health = await backendHealth();
+      if (health.statusCode !== 200) res.setHeader("Retry-After", "60");
+      return res.status(health.statusCode).json(health.body);
+    }
     if (await handlePublicAuth(req, res, path, body)) return;
     const c = await authenticate(req),
       { db, user, profile } = c;
