@@ -21,7 +21,8 @@ concurrency:
 jobs:
   health:
     if: github.repository == 'Saad4Dev/campusconnect-portal'
-    runs-on: ubuntu-latest
+    # Standard free single-CPU runner; no VM/Docker privileges needed.
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
       contents: read

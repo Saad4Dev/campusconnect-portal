@@ -2,7 +2,7 @@
 
 ## What runs
 
-`.github/workflows/backend-health.yml` checks production every eight hours at **00:23, 08:23 and 16:23 UTC**. It also supports **Actions → CampusConnect backend health → Run workflow**. The repository is public; the workflow uses standard GitHub-hosted Linux runners with no paid service, external monitor or personal access token. It installs no npm dependencies. Normal operation makes three monitoring requests per day, plus low-frequency checks while visitors use the application. A failure retries twice with five-second pauses; every request and workflow has a timeout.
+`.github/workflows/backend-health.yml` checks production every eight hours at **00:23, 08:23 and 16:23 UTC**. It also supports **Actions → CampusConnect backend health → Run workflow**. The repository is public; the workflow uses standard GitHub-hosted `ubuntu-slim` Linux runners with no paid service, external monitor or personal access token. It installs no npm dependencies. The single-CPU runner is sufficient for these dependency-free Node.js HTTP requests; no Docker or elevated privileges are used. Normal operation makes three monitoring requests per day, plus low-frequency checks while visitors use the application. A failure retries twice with five-second pauses; every request and workflow has a timeout.
 
 `GET https://campusconnect-portal-mu.vercel.app/api/health` returns:
 
