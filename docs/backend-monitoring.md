@@ -2,7 +2,7 @@
 
 ## What runs
 
-`.github/workflows/backend-health.yml` checks production every eight hours at **00:23, 08:23 and 16:23 UTC**. It also supports **Actions → CampusConnect backend health → Run workflow**. The repository is public; the workflow uses standard GitHub-hosted `ubuntu-slim` Linux runners with no paid service, external monitor or personal access token. It installs no npm dependencies. The single-CPU runner is sufficient for these dependency-free Node.js HTTP requests; no Docker or elevated privileges are used. Normal operation makes three monitoring requests per day, plus low-frequency checks while visitors use the application. A failure retries twice with five-second pauses; every request and workflow has a timeout.
+`.github/workflows/backend-health.yml` checks production every eight hours at **00:23, 08:23 and 16:23 UTC**. It also supports **Actions → CampusConnect backend health → Run workflow**. The repository is public; the workflow uses standard GitHub-hosted `windows-latest` runners with no paid service, external monitor or personal access token. It installs no npm dependencies. These dependency-free Node.js HTTP requests are cross-platform; no Docker or elevated privileges are used. The standard Windows runner is free for this public repository. Linux runner pools remained unassigned during verification, so the existing workflow uses the alternative standard GitHub-hosted pool. Normal operation makes three monitoring requests per day, plus low-frequency checks while visitors use the application. A failure retries twice with five-second pauses; every request and workflow has a timeout.
 
 `GET https://campusconnect-portal-mu.vercel.app/api/health` returns:
 
@@ -35,6 +35,17 @@ At implementation time, the authorized Supabase Management API reported the exis
 If Supabase pauses it again, use **Restore** on the existing project's dashboard. Monitoring reports that outage; it deliberately has no powerful Management API credential and does not automatically restore, upgrade, recreate or mutate a paused project. Restoration remains subject to Supabase's free-tier availability and retention policy. These are genuine low-volume availability checks, not synthetic campus transactions or a promise that the provider will never pause the project. See [Supabase project pausing](https://supabase.com/docs/guides/platform/free-project-pausing).
 
 GitHub can delay scheduled jobs, and **public-repository schedules are automatically disabled after 60 days without repository activity**. Actions notifications and incident issues cannot monitor their own scheduler while it is disabled. Re-enable the workflow in Actions if that occurs. No artificial commits or paid scheduler are used to evade that policy. This native limitation means perpetual, maintenance-free scheduling cannot be guaranteed with GitHub Actions alone. See [GitHub schedule limitations](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+### Re-enable a workflow disabled by GitHub inactivity
+
+In the repository, open **Actions → CampusConnect backend health → Enable workflow**, then run the normal health check. The equivalent commands, using the existing authorized Saad4Dev account, are:
+
+```sh
+gh workflow enable backend-health.yml --repo Saad4Dev/campusconnect-portal
+gh workflow run backend-health.yml --repo Saad4Dev/campusconnect-portal --ref main -f notification_drill=false
+```
+
+Confirm the hosted run finishes successfully. An enabled schedule or a queued job is not evidence that the monitor has executed. No synthetic commits or paid service are required to re-enable it.
 
 ## Verification
 
